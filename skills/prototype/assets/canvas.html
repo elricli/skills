@@ -111,6 +111,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       --muted: #778195;
       --line: #e6e9ef;
       --accent: #405dd6;
+      --title-height: 44px;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
@@ -123,27 +124,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .icon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .icon-button { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; background: transparent; border: 0; border-radius: 8px; }
     .icon-button:hover { background: #00000007; }
-    .title-bar { height: 63px; flex: 0 0 63px; display: flex; align-items: center; justify-content: space-between; padding: 1px 16px 1px 25px; background: linear-gradient(#fefdfd 0 2px, #fff 2px 61px, #e7e7e7 61px 62px, #e3e3e3 62px); border-top: 1px solid #f2dde2; box-shadow: inset 1px 0 #e5e5e5, inset 2px 0 #f7f7f7; z-index: 3; }
-    .project-title { display: flex; align-items: center; gap: 9px; padding: 0; background: none; border: 0; font-size: 19px; line-height: 24px; font-weight: 400; white-space: nowrap; }
-    .project-title .icon { width: 16px; height: 16px; color: #777; }
-    .title-actions { display: flex; align-items: center; gap: 8px; }
-    .title-actions .icon-button { width: 32px; }
-    #export-canvas { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; border-radius: 12px; border: 0; background: #191919; color: white; font-size: 20px; }
-    #export-canvas .icon { width: 24px; height: 24px; }
+    .title-bar { height: var(--title-height); flex: 0 0 var(--title-height); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 0 16px; background: linear-gradient(#fefdfd 0 2px, #fff 2px calc(100% - 2px), #e7e7e7 calc(100% - 2px) calc(100% - 1px), #e3e3e3 calc(100% - 1px)); border-top: 1px solid #f2dde2; box-shadow: inset 1px 0 #e5e5e5, inset 2px 0 #f7f7f7; z-index: 3; }
+    .project-title { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 28px; padding: 0; background: none; border: 0; font-size: 14px; line-height: 20px; font-weight: 400; white-space: nowrap; }
+    .project-title span, .page-menu span { overflow: hidden; text-overflow: ellipsis; }
+    .project-title .icon { width: 13px; height: 13px; color: #777; }
+    .title-actions { display: flex; align-items: center; gap: 6px; }
+    .title-actions .icon-button { width: 28px; height: 28px; }
+    .title-actions .icon-button .icon { width: 16px; height: 16px; }
+    #annotation-status { margin-right: 4px; color: #707070; font-size: 11px; white-space: nowrap; }
+    #export-canvas { height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 10px 0 8px; border-radius: 8px; border: 0; background: #191919; color: white; font-size: 13px; }
+    #export-canvas .icon { width: 15px; height: 15px; }
     #viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #ededed; box-shadow: inset 1px 0 #e5e5e5, inset 2px 0 #eaeaea, inset -1px 0 #eee, inset 0 -1px #eee; touch-action: none; }
     #viewport[data-tool="hand"] { cursor: grab; }
     #viewport[data-tool="text"] { cursor: text; }
     #viewport[data-tool="frame"], #viewport[data-tool="note"], #viewport[data-tool="pen"], #viewport[data-tool="rectangle"], #viewport[data-tool="ellipse"] { cursor: crosshair; }
     #viewport.dragging, #viewport.dragging * { cursor: grabbing; user-select: none; }
-    .page-menu, .view-controls { position: absolute; top: 15px; height: 51px; border: 1px solid #d5d5d5; border-radius: 20px; background: white; box-shadow: 0 0 1px #00000024, 0 2px 8px #00000020; z-index: 2; }
-    .page-menu { left: 17px; width: 112px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 19px; padding: 0; }
+    .page-menu, .view-controls { position: absolute; top: 12px; height: 34px; border: 1px solid #d5d5d5; border-radius: 11px; background: white; box-shadow: 0 0 1px #00000024, 0 2px 8px #00000020; z-index: 2; }
+    .page-menu { left: 12px; width: 86px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; padding: 0 7px; white-space: nowrap; }
     .page-menu .icon { width: 10px; height: 10px; color: #7c7c7c; }
-    .view-controls { right: 16px; width: 194px; display: flex; align-items: center; gap: 5px; padding: 0 10px; }
-    .view-controls .icon-button { width: 38px; height: 38px; }
-    #zoom-menu { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: 38px; flex: 1; padding: 0 7px 0 0; border: 0; background: transparent; font-size: 20px; white-space: nowrap; }
-    #zoom-menu .icon { width: 10px; height: 10px; color: #7c7c7c; }
+    .view-controls { right: 12px; width: 144px; display: flex; align-items: center; gap: 2px; padding: 0 6px; }
+    .view-controls .icon-button { width: 26px; height: 26px; }
+    .view-controls .icon { width: 15px; height: 15px; }
+    #zoom-menu { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 26px; flex: 1; padding: 0 4px 0 0; border: 0; background: transparent; font-size: 13px; white-space: nowrap; }
+    #zoom-menu .icon { color: #7c7c7c; }
     #zoom-level { font: inherit; }
     #world { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: repeat(3, max-content); align-items: start; column-gap: 55px; width: max-content; transform-origin: 0 0; }
+    #world > [data-page-id] { display: contents; }
+    #world > [data-page-id][hidden] { display: none; }
     #canvas-heading { position: absolute; left: 1px; top: -147px; margin: 0; color: #181818; font-family: "Canvas Display", sans-serif; font-size: 51.25px; line-height: 60px; letter-spacing: .59px; font-weight: 600; white-space: nowrap; }
     .artboard { position: relative; width: var(--frame-width, 997px); }
     .artboard:focus { outline: none; }
@@ -154,39 +161,51 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .board-actions .icon-button { width: 25px; height: 30px; color: #777; border-radius: 5px; }
     .board-actions .icon { width: 18px; height: 18px; stroke-width: 2; }
     .screen { position: relative; height: var(--frame-height, 623px); overflow: hidden; background: white; border: 1px solid #dedede; border-radius: 2px; box-shadow: 0 3px 12px #0000001a; cursor: auto; }
+    #viewport:not([data-tool="pointer"]) .screen { cursor: inherit; }
+    #viewport:not([data-tool="pointer"]) .screen-inner { pointer-events: none; }
     #page-list .screen { border-radius: 10px; }
     .screen-inner { width: calc(var(--frame-width, 997px) - 2px); height: calc(var(--frame-height, 623px) - 2px); display: flex; overflow: auto; transform: scale(1); transform-origin: 0 0; background: white; color: var(--ink); overscroll-behavior: contain; }
     .floating-menu { position: absolute; width: 240px; padding: 8px; border: 1px solid #dedede; border-radius: 14px; background: white; box-shadow: 0 8px 30px #0000001a; z-index: 5; font-size: 14px; }
-    .floating-menu[hidden], #notice[hidden], #closed-panel[hidden] { display: none; }
+    .floating-menu[hidden], #closed-panel[hidden] { display: none; }
     .floating-menu button { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px; }
     .floating-menu button:hover { background: #f2f2f2; }
     .floating-menu button[aria-current="page"] { background: #e8f0fe; color: #1e5baf; }
     .floating-menu small { display: block; color: #888; padding: 8px 12px; font-size: 12px; }
-    #page-index { left: 16px; top: 76px; }
-    #view-options, #zoom-options { right: 16px; top: 76px; }
-    #project-options { position: fixed; left: 16px; top: 64px; }
-    #dock { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); display: flex; align-items: center; gap: 4.4444px; height: 57px; padding: 5px; border: 1px solid #d4d4d4; border-radius: 20px; background: white; box-shadow: 0 2px 5px #00000016, 0 1px 2px #00000008; z-index: 3; }
-    #dock .tool { width: 44px; height: 44px; border-radius: 14px; }
+    #page-index { left: 12px; top: 52px; max-height: calc(100% - 115px); overflow: auto; }
+    #view-options, #zoom-options { right: 12px; top: 52px; }
+    #project-options { position: fixed; left: 16px; top: calc(8px + var(--title-height)); }
+    #dock { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; height: 42px; padding: 4px; border: 1px solid #d4d4d4; border-radius: 14px; background: white; box-shadow: 0 2px 5px #00000016, 0 1px 2px #00000008; z-index: 3; }
+    #dock .tool { width: 32px; height: 32px; border-radius: 9px; }
+    #dock .icon { width: 16px; height: 16px; }
     #dock .tool[aria-pressed="true"] { background: #e6effc; color: #1657ac; }
     #dock [data-tool="pointer"][aria-pressed="true"] .icon { fill: currentColor; stroke-width: 1.2; }
-    #dock .separator { width: 1px; height: 25px; background: #e5e5e5; margin: 0 5px; }
-    #notice { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); padding: 12px 18px; border-radius: 10px; background: #202020; color: white; font-size: 14px; z-index: 10; }
-    #annotations { position: absolute; left: 0; top: 0; width: 12000px; height: 10000px; overflow: visible; pointer-events: none; }
-    .annotation { position: absolute; min-width: 160px; padding: 12px; outline: none; font-size: 32px; line-height: 1.4; cursor: text; }
-    .annotation.note { min-height: 160px; background: #fff1a8; box-shadow: 0 3px 8px #0002; }
-    #closed-panel { position: fixed; inset: 70px 0 0; display: grid; place-content: center; gap: 16px; text-align: center; background: #ededed; z-index: 8; }
+    #dock .separator { width: 1px; height: 18px; background: #e5e5e5; margin: 0 4px; }
+    #notice { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); padding: 12px 18px; border-radius: 10px; background: #202020; color: white; font-size: 14px; z-index: 10; pointer-events: none; }
+    #notice:empty { opacity: 0; }
+    #annotations { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .annotation { position: absolute; left: 0; top: 0; }
+    .annotation-text { min-width: 160px; max-width: 320px; font-size: 32px; line-height: 1.4; }
+    .annotation-text.note { background: #fff1a8; box-shadow: 0 3px 8px #0002; }
+    .annotation-text > button, .annotation-text > textarea { display: block; width: 100%; padding: 12px; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; font: inherit; }
+    .annotation-text > button { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .annotation-text > button[hidden] { display: none; }
+    .annotation-text.note > * { min-height: 160px; }
+    .annotation-text > textarea { width: 320px; resize: none; pointer-events: auto; }
+    .annotation-text > button[aria-pressed="true"], .annotation-text > textarea:focus { outline: 2px solid #3d78c9; outline-offset: 2px; }
+    .annotation-shape { width: 1px; height: 1px; overflow: visible; outline: none; }
+    .annotation-stroke { fill: none; stroke: #3d78c9; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .annotation-shape[data-type="frame"] .annotation-stroke { fill: #fff; fill-opacity: .18; }
+    .annotation-shape:is([aria-pressed="true"], :focus-visible) .annotation-stroke { stroke: #1657ac; stroke-width: 5; }
+    .annotation-hit { fill: none; stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; }
+    #viewport[data-tool="pointer"] .annotation-text > button { pointer-events: auto; cursor: move; }
+    #viewport[data-tool="pointer"] .annotation-hit { pointer-events: stroke; cursor: move; }
+    #closed-panel { position: fixed; inset: calc(7px + var(--title-height)) 0 0; display: grid; place-content: center; gap: 16px; text-align: center; background: #ededed; z-index: 8; }
     body[data-closed="true"] #viewport { visibility: hidden; }
     @media (max-width: 700px) {
       .title-bar { padding-left: 12px; padding-right: 8px; }
-      .project-title { font-size: 13px; gap: 5px; }
       .title-actions { gap: 0; }
-      #export-canvas { width: 36px; justify-content: center; padding: 0; }
+      #export-canvas { width: 28px; justify-content: center; padding: 0; }
       #export-canvas span { display: none; }
-      .title-actions .icon-button { width: 32px; }
-      .page-menu { left: 10px; width: 94px; font-size: 16px; }
-      .view-controls { right: 10px; width: 176px; }
-      #zoom-menu { font-size: 16px; }
-      #dock { transform: translateX(-50%) scale(.65); transform-origin: center bottom; }
     }
     .sidebar { width: 168px; flex: 0 0 168px; background: #fafbfe; padding: 28px 16px; border-right: 1px solid var(--line); }
     .product-name { font-size: 19px; font-weight: 700; margin: 0 0 38px 10px; letter-spacing: 1px; }
@@ -234,121 +253,137 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   <svg class="icon-library" aria-hidden="true"><defs><symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="icon-play" viewBox="0 0 24 24"><path d="M6 4.5c0-1 1-1.5 1.8-1l12 7.1a1.6 1.6 0 0 1 0 2.8l-12 7.1c-.8.5-1.8 0-1.8-1Z"/></symbol><symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M3 6h8m6 0h4M3 18h4m6 0h8"/><circle cx="14" cy="6" r="3"/><circle cx="10" cy="18" r="3"/></symbol><symbol id="icon-expand" viewBox="0 0 24 24"><path d="M15 3h6v6m0-6-7 7M9 21H3v-6m0 6 7-7"/></symbol><symbol id="icon-close" viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20"/></symbol><symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol><symbol id="icon-pointer" viewBox="0 0 24 24"><path class="pointer" d="M6 3.5v15.8l4.2-3.5 3.6 5.2 3-1.9-3.5-5.3 5-1.1-10-10c-.9-.9-2.3-.3-2.3.8Z"/></symbol><symbol id="icon-hand" viewBox="0 0 24 24"><path d="M8 12V5a1.6 1.6 0 0 1 3.2 0v5M11.2 10V3.7a1.6 1.6 0 0 1 3.2 0V10m0 0V5a1.6 1.6 0 0 1 3.2 0v6m0 0V7.7a1.6 1.6 0 0 1 3.2 0v6.1c0 5-2.2 8.2-6.8 8.2-2.6 0-4.3-1.4-6.2-3.7L3.4 13a1.7 1.7 0 0 1 2.5-2.2L8 13"/></symbol><symbol id="icon-text" viewBox="0 0 24 24"><path d="M4 4h16M12 4v17"/></symbol><symbol id="icon-frame" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 3v18M16 3v18"/></symbol><symbol id="icon-note" viewBox="0 0 24 24"><path d="M14 21H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8ZM14 21v-4a3 3 0 0 1 3-3h4"/></symbol><symbol id="icon-pen" viewBox="0 0 24 24"><path d="m15 4 5 5M3 21l5-1L21 7a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L4 16Z"/></symbol><symbol id="icon-rectangle" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5"/></symbol><symbol id="icon-ellipse" viewBox="0 0 24 24"><path d="M3 21h9a10 10 0 1 0-9-10Z"/></symbol></defs></svg>
   <header class="title-bar" data-chrome>
-    <button type="button" class="project-title" data-popup="project-options" aria-expanded="false">RiloPlayer — Redesign <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+    <button type="button" class="project-title" data-popup="project-options" aria-controls="project-options" aria-expanded="false"><span>RiloPlayer — Redesign</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
     <div class="title-actions">
-      <button type="button" id="export-canvas"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg><span>Export</span></button>
+      <span id="annotation-status" role="status" lang="zh-CN"></span>
+      <button type="button" id="export-canvas" aria-label="Export"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg><span>Export</span></button>
       <button type="button" id="fullscreen" class="icon-button" aria-label="Toggle fullscreen"><svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg></button>
       <button type="button" id="close-preview" class="icon-button" aria-label="Close preview"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
     </div>
   </header>
-  <div id="project-options" class="floating-menu" data-chrome hidden><small>RiloPlayer — Redesign</small><button type="button" id="reset-reference">Reset view</button></div>
-  <main id="viewport" aria-label="Prototype canvas" data-tool="pointer">
-    <button type="button" class="page-menu" data-chrome data-popup="page-index" aria-expanded="false">Page 1 <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
-    <nav class="page-index floating-menu" id="page-index" aria-label="Artboards" data-chrome hidden>
-      <small>Page 1</small>
-      <button type="button" data-go="page-list">Player</button>
-      <button type="button" data-go="page-detail">Settings · Appearance</button>
-      <button type="button" data-go="page-edit">Settings · Edit</button>
+  <div id="project-options" class="floating-menu" data-chrome hidden>
+    <small>RiloPlayer — Redesign</small>
+    <button type="button" id="reset-reference">Reset view</button>
+    <button type="button" id="copy-annotations" lang="zh-CN">复制标注（Markdown）</button>
+    <button type="button" id="download-annotations" lang="zh-CN">导出 annotations.json</button>
+  </div>
+  <main id="viewport" aria-label="Prototype canvas" data-tool="pointer" tabindex="-1">
+    <button type="button" class="page-menu" data-chrome data-popup="page-index" aria-controls="page-index" aria-expanded="false"><span>Page 1</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+    <nav class="floating-menu" id="page-index" aria-label="Versions and artboards" data-chrome hidden>
+      <small>Versions</small>
+      <div id="version-index"></div>
+      <small>Artboards</small>
+      <div id="artboard-index"></div>
     </nav>
     <div class="view-controls" data-chrome>
       <button type="button" id="present" class="icon-button" aria-label="Present prototype" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
-      <button type="button" class="icon-button" data-popup="view-options" aria-label="Canvas settings" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg></button>
-      <button type="button" id="zoom-menu" data-popup="zoom-options" aria-label="Zoom options" aria-expanded="false"><output id="zoom-level" aria-label="Zoom level">51%</output><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+      <button type="button" class="icon-button" data-popup="view-options" aria-label="Canvas settings" aria-controls="view-options" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg></button>
+      <button type="button" id="zoom-menu" data-popup="zoom-options" aria-label="Zoom options" aria-controls="zoom-options" aria-expanded="false"><output id="zoom-level" aria-label="Zoom level">51%</output><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
     </div>
     <div class="floating-menu" id="view-options" data-chrome hidden><small>Canvas settings</small><button type="button" id="toggle-labels" aria-pressed="true">Artboard labels <span>On</span></button><button type="button" id="reset-view">Reset view</button></div>
     <div class="floating-menu" id="zoom-options" data-chrome hidden><button type="button" id="zoom-in">Zoom in <span>+</span></button><button type="button" id="zoom-out">Zoom out <span>−</span></button><button type="button" id="actual-size">100%</button><button type="button" id="fit-all">Fit all</button></div>
     <div id="world">
       <h1 id="canvas-heading">RiloPlayer redesign</h1>
-      <section class="artboard" id="page-list" style="--frame-width: 997px; --frame-height: 623px" aria-labelledby="label-list" tabindex="-1">
-        <div class="page-label"><h2 id="label-list">Player</h2><div class="board-actions" data-chrome><button type="button" class="icon-button" data-board-settings="page-list" aria-label="Player settings"><svg class="icon"><use href="#icon-sliders"/></svg></button><button type="button" class="icon-button" data-go="page-list" aria-label="Focus Player"><svg class="icon"><use href="#icon-expand"/></svg></button><button type="button" class="icon-button" data-export="page-list" aria-label="Export Player"><svg class="icon"><use href="#icon-download"/></svg></button></div></div>
-        <div class="screen"><div class="screen-inner">
-          <aside class="sidebar"><div class="product-name">集会</div><small>工作空间</small><span class="nav-item">活动管理</span></aside>
-          <div class="page-body">
-            <div class="breadcrumb">工作空间 / 活动管理</div>
-            <div class="heading">
-              <div><h1>活动管理</h1><p class="subtitle">安排下一次相聚，和参与者保持连接。</p></div>
-              <button type="button" class="primary" data-go="page-detail">查看近期活动</button>
-            </div>
-            <div class="metrics">
-              <div class="metric"><span>本月活动</span><strong>3</strong></div>
-              <div class="metric"><span>累计报名</span><strong>126</strong></div>
-              <div class="metric"><span>待举办</span><strong>2</strong></div>
-            </div>
-            <div class="section-heading"><h3>全部活动</h3><span>共 3 场</span></div>
-            <table>
-              <thead><tr><th>活动名称</th><th>日期</th><th>报名</th><th>状态</th></tr></thead>
-              <tbody>
-                <tr><td><button type="button" class="text-button" data-go="page-detail" data-event-name>秋日产品交流会</button></td><td data-event-date>2026.11.20</td><td>42 / 60</td><td><span class="badge">报名中</span></td></tr>
-                <tr><td>设计师圆桌</td><td>2026.11.27</td><td>36 / 40</td><td><span class="badge">报名中</span></td></tr>
-                <tr><td>社区开放日</td><td>2026.11.06</td><td>48 / 50</td><td><span class="badge neutral">已结束</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div></div>
-      </section>
-      <section class="artboard" id="page-detail" style="--frame-width: 760px; --frame-height: 748px" aria-labelledby="label-detail" tabindex="-1">
-        <div class="page-label"><h2 id="label-detail">Settings · Appearance</h2><div class="board-actions" data-chrome><button type="button" class="icon-button" data-board-settings="page-detail" aria-label="Settings · Appearance settings"><svg class="icon"><use href="#icon-sliders"/></svg></button><button type="button" class="icon-button" data-go="page-detail" aria-label="Focus Settings · Appearance"><svg class="icon"><use href="#icon-expand"/></svg></button><button type="button" class="icon-button" data-export="page-detail" aria-label="Export Settings · Appearance"><svg class="icon"><use href="#icon-download"/></svg></button></div></div>
-        <div class="screen"><div class="screen-inner">
-          <aside class="sidebar"><div class="product-name">集会</div><small>工作空间</small><span class="nav-item">活动管理</span></aside>
-          <div class="page-body">
-            <button type="button" class="text-button back" data-go="page-list">← 返回活动列表</button>
-            <div class="heading">
-              <div><h1 data-event-name>秋日产品交流会</h1><p class="subtitle">聊聊最近的产品实践，认识一起做事的人。</p></div>
-              <button type="button" class="primary" data-go="page-edit">编辑活动</button>
-            </div>
-            <span class="badge">报名中</span>
-            <div class="detail-card">
-              <h3>活动信息</h3>
-              <dl>
-                <dt>举办日期</dt><dd data-event-date>2026.11.20</dd>
-                <dt>活动类型</dt><dd data-event-kind>线下交流</dd>
-                <dt>举办地点</dt><dd>上海 · 梧桐空间</dd>
-                <dt>活动简介</dt><dd data-event-description>分享真实案例，交流产品经验。</dd>
-                <dt>报名人数</dt><dd>42 / 60 人</dd>
-              </dl>
-            </div>
-            <div class="section-heading"><h3>最近报名</h3><span>共 42 人</span></div>
-            <div class="attendees"><span class="avatar">林</span><span class="avatar">陈</span><span class="avatar">周</span><p class="subtitle">林晓、陈默、周然等已报名</p></div>
-          </div>
-        </div></div>
-      </section>
-      <section class="artboard" id="page-edit" style="--frame-width: 760px; --frame-height: 748px" aria-labelledby="label-edit" tabindex="-1">
-        <div class="page-label"><h2 id="label-edit">Settings · Edit</h2><div class="board-actions" data-chrome><button type="button" class="icon-button" data-board-settings="page-edit" aria-label="Settings · Edit settings"><svg class="icon"><use href="#icon-sliders"/></svg></button><button type="button" class="icon-button" data-go="page-edit" aria-label="Focus Settings · Edit"><svg class="icon"><use href="#icon-expand"/></svg></button><button type="button" class="icon-button" data-export="page-edit" aria-label="Export Settings · Edit"><svg class="icon"><use href="#icon-download"/></svg></button></div></div>
-        <div class="screen"><div class="screen-inner">
-          <aside class="sidebar"><div class="product-name">集会</div><small>工作空间</small><span class="nav-item">活动管理</span></aside>
-          <div class="page-body">
-            <button type="button" class="text-button back" data-go="page-detail">← 返回活动详情</button>
-            <h1>编辑活动</h1><p class="subtitle">更新活动信息，保存后返回详情。</p>
-            <form id="event-form">
-              <label for="event-name">活动名称</label>
-              <input id="event-name" name="name" value="秋日产品交流会" required maxlength="40">
-              <div class="form-row">
-                <div><label for="event-date">举办日期</label><input id="event-date" name="date" type="date" value="2026-11-20" required></div>
-                <div><label for="event-kind">活动类型</label><select id="event-kind" name="kind"><option>线下交流</option><option>线上分享</option><option>工作坊</option></select></div>
+      <div data-page-id="v1" data-page-label="Page 1">
+        <section class="artboard" id="page-list" style="--frame-width: 997px; --frame-height: 623px" aria-labelledby="label-list" tabindex="-1">
+          <div class="page-label"><h2 id="label-list">Player</h2><div class="board-actions" data-chrome><button type="button" class="icon-button" data-board-settings="page-list" aria-label="Player settings"><svg class="icon"><use href="#icon-sliders"/></svg></button><button type="button" class="icon-button" data-go="page-list" aria-label="Focus Player"><svg class="icon"><use href="#icon-expand"/></svg></button><button type="button" class="icon-button" data-export="page-list" aria-label="Export Player"><svg class="icon"><use href="#icon-download"/></svg></button></div></div>
+          <div class="screen"><div class="screen-inner">
+            <aside class="sidebar"><div class="product-name">集会</div><small>工作空间</small><span class="nav-item">活动管理</span></aside>
+            <div class="page-body">
+              <div class="breadcrumb">工作空间 / 活动管理</div>
+              <div class="heading">
+                <div><h1>活动管理</h1><p class="subtitle">安排下一次相聚，和参与者保持连接。</p></div>
+                <button type="button" class="primary" data-go="page-detail">查看近期活动</button>
               </div>
-              <label for="event-description">活动简介</label>
-              <textarea id="event-description" name="description" rows="3">分享真实案例，交流产品经验。</textarea>
-              <div class="form-actions"><button class="primary" type="submit">保存修改</button><button class="secondary" type="button" data-go="page-detail" id="cancel-edit">取消</button></div>
-            </form>
-          </div>
-        </div></div>
-      </section>
-      <svg id="annotations" aria-hidden="true"></svg>
+              <div class="metrics">
+                <div class="metric"><span>本月活动</span><strong>3</strong></div>
+                <div class="metric"><span>累计报名</span><strong>126</strong></div>
+                <div class="metric"><span>待举办</span><strong>2</strong></div>
+              </div>
+              <div class="section-heading"><h3>全部活动</h3><span>共 3 场</span></div>
+              <table>
+                <thead><tr><th>活动名称</th><th>日期</th><th>报名</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td><button type="button" class="text-button" data-go="page-detail" data-event-name>秋日产品交流会</button></td><td data-event-date>2026.11.20</td><td>42 / 60</td><td><span class="badge">报名中</span></td></tr>
+                  <tr><td>设计师圆桌</td><td>2026.11.27</td><td>36 / 40</td><td><span class="badge">报名中</span></td></tr>
+                  <tr><td>社区开放日</td><td>2026.11.06</td><td>48 / 50</td><td><span class="badge neutral">已结束</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div></div>
+        </section>
+        <section class="artboard" id="page-detail" style="--frame-width: 760px; --frame-height: 748px" aria-labelledby="label-detail" tabindex="-1">
+          <div class="page-label"><h2 id="label-detail">Settings · Appearance</h2><div class="board-actions" data-chrome><button type="button" class="icon-button" data-board-settings="page-detail" aria-label="Settings · Appearance settings"><svg class="icon"><use href="#icon-sliders"/></svg></button><button type="button" class="icon-button" data-go="page-detail" aria-label="Focus Settings · Appearance"><svg class="icon"><use href="#icon-expand"/></svg></button><button type="button" class="icon-button" data-export="page-detail" aria-label="Export Settings · Appearance"><svg class="icon"><use href="#icon-download"/></svg></button></div></div>
+          <div class="screen"><div class="screen-inner">
+            <aside class="sidebar"><div class="product-name">集会</div><small>工作空间</small><span class="nav-item">活动管理</span></aside>
+            <div class="page-body">
+              <button type="button" class="text-button back" data-go="page-list">← 返回活动列表</button>
+              <div class="heading">
+                <div><h1 data-event-name>秋日产品交流会</h1><p class="subtitle">聊聊最近的产品实践，认识一起做事的人。</p></div>
+                <button type="button" class="primary" data-go="page-edit">编辑活动</button>
+              </div>
+              <span class="badge">报名中</span>
+              <div class="detail-card">
+                <h3>活动信息</h3>
+                <dl>
+                  <dt>举办日期</dt><dd data-event-date>2026.11.20</dd>
+                  <dt>活动类型</dt><dd data-event-kind>线下交流</dd>
+                  <dt>举办地点</dt><dd>上海 · 梧桐空间</dd>
+                  <dt>活动简介</dt><dd data-event-description>分享真实案例，交流产品经验。</dd>
+                  <dt>报名人数</dt><dd>42 / 60 人</dd>
+                </dl>
+              </div>
+              <div class="section-heading"><h3>最近报名</h3><span>共 42 人</span></div>
+              <div class="attendees"><span class="avatar">林</span><span class="avatar">陈</span><span class="avatar">周</span><p class="subtitle">林晓、陈默、周然等已报名</p></div>
+            </div>
+          </div></div>
+        </section>
+        <section class="artboard" id="page-edit" style="--frame-width: 760px; --frame-height: 748px" aria-labelledby="label-edit" tabindex="-1">
+          <div class="page-label"><h2 id="label-edit">Settings · Edit</h2><div class="board-actions" data-chrome><button type="button" class="icon-button" data-board-settings="page-edit" aria-label="Settings · Edit settings"><svg class="icon"><use href="#icon-sliders"/></svg></button><button type="button" class="icon-button" data-go="page-edit" aria-label="Focus Settings · Edit"><svg class="icon"><use href="#icon-expand"/></svg></button><button type="button" class="icon-button" data-export="page-edit" aria-label="Export Settings · Edit"><svg class="icon"><use href="#icon-download"/></svg></button></div></div>
+          <div class="screen"><div class="screen-inner">
+            <aside class="sidebar"><div class="product-name">集会</div><small>工作空间</small><span class="nav-item">活动管理</span></aside>
+            <div class="page-body">
+              <button type="button" class="text-button back" data-go="page-detail">← 返回活动详情</button>
+              <h1>编辑活动</h1><p class="subtitle">更新活动信息，保存后返回详情。</p>
+              <form id="event-form">
+                <label for="event-name">活动名称</label>
+                <input id="event-name" name="name" value="秋日产品交流会" required maxlength="40">
+                <div class="form-row">
+                  <div><label for="event-date">举办日期</label><input id="event-date" name="date" type="date" value="2026-11-20" required></div>
+                  <div><label for="event-kind">活动类型</label><select id="event-kind" name="kind"><option>线下交流</option><option>线上分享</option><option>工作坊</option></select></div>
+                </div>
+                <label for="event-description">活动简介</label>
+                <textarea id="event-description" name="description" rows="3">分享真实案例，交流产品经验。</textarea>
+                <div class="form-actions"><button class="primary" type="submit">保存修改</button><button class="secondary" type="button" data-go="page-detail" id="cancel-edit">取消</button></div>
+              </form>
+            </div>
+          </div></div>
+        </section>
+      </div>
+      <div id="annotations" aria-label="Canvas annotations"></div>
     </div>
     <div id="dock" role="toolbar" aria-label="Canvas tools" data-chrome><button type="button" class="icon-button tool" data-tool="pointer" aria-label="Select" title="Select" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-pointer"/></svg></button><button type="button" class="icon-button tool" data-tool="hand" aria-label="Hand" title="Hand" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-hand"/></svg></button><span class="separator" aria-hidden="true"></span><button type="button" class="icon-button tool" data-tool="text" aria-label="Text" title="Text" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-text"/></svg></button><button type="button" class="icon-button tool" data-tool="frame" aria-label="Frame" title="Frame" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-frame"/></svg></button><button type="button" class="icon-button tool" data-tool="note" aria-label="Sticky note" title="Sticky note" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg></button><button type="button" class="icon-button tool" data-tool="pen" aria-label="Pen" title="Pen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-pen"/></svg></button><button type="button" class="icon-button tool" data-tool="rectangle" aria-label="Rectangle" title="Rectangle" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-rectangle"/></svg></button><button type="button" class="icon-button tool" data-tool="ellipse" aria-label="Ellipse" title="Ellipse" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-ellipse"/></svg></button></div>
   </main>
   <div id="closed-panel" hidden><p>Preview closed</p><button type="button" class="secondary" id="reopen-preview">Return to canvas</button></div>
-  <div id="notice" role="status" hidden></div>
+  <div id="notice" role="status"></div>
+  <script type="application/json" id="embedded-annotations"></script>
   <script>
 
     const viewport = document.getElementById('viewport');
     const world = document.getElementById('world');
     const zoomLevel = document.getElementById('zoom-level');
-    const form = document.getElementById('event-form');
+    const pageMenu = document.querySelector('.page-menu');
+    const versionIndex = document.getElementById('version-index');
+    const artboardIndex = document.getElementById('artboard-index');
+    const annotationLayer = document.getElementById('annotations');
+    const annotationStatus = document.getElementById('annotation-status');
     const notice = document.getElementById('notice');
-    const reference = { width: 2000, height: 1800, x: 164, y: 330, scale: .51 };
+    const reference = { width: 2000, height: 1800, viewportTop: 70, x: 164, y: 330, scale: .51 };
     const camera = { x: reference.x, y: reference.y, scale: reference.scale };
-    const interaction = { tool: 'pointer', gesture: null, view: 'reference', focusedPage: 'page-list' };
+    const interaction = { tool: 'pointer', gesture: null, view: 'reference', focusedArtboard: null, selected: null };
+    const versionPages = [...world.querySelectorAll(':scope > [data-page-id]')];
+    if (!versionPages.length) versionPages.push(world);
+    let activePage = versionPages.at(-1);
     let noticeTimer;
 
     function paint() {
@@ -357,16 +392,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function resetView() {
-      const ratio = Math.min(1, viewport.clientWidth / reference.width, viewport.clientHeight / reference.height);
-      Object.assign(camera, { x: reference.x * ratio, y: reference.y * ratio, scale: reference.scale * ratio });
+      if (versionPages.length > 1) {
+        fitAll();
+        return;
+      }
+      const offset = reference.viewportTop - viewport.getBoundingClientRect().top;
+      const ratio = Math.min(1, viewport.clientWidth / reference.width, (viewport.clientHeight - offset) / reference.height);
+      Object.assign(camera, { x: reference.x * ratio, y: reference.y * ratio + offset, scale: reference.scale * ratio });
       interaction.view = 'reference';
-      document.querySelectorAll('.page-index [aria-current]').forEach(button => button.removeAttribute('aria-current'));
+      artboardIndex.querySelector('[aria-current]')?.removeAttribute('aria-current');
       paint();
     }
 
     function zoomAt(scale, x, y) {
       const next = Math.min(2.5, Math.max(.02, scale));
-      const ratio = next / (camera.scale / reference.scale);
+      const ratio = next / camera.scale;
       camera.x = x - (x - camera.x) * ratio;
       camera.y = y - (y - camera.y) * ratio;
       camera.scale = next;
@@ -375,31 +415,67 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function fitAll() {
-      const top = document.getElementById('canvas-heading').offsetTop;
+      const top = world.querySelector('#canvas-heading')?.offsetTop ?? 0;
       const height = world.offsetHeight - top;
-      const scale = Math.min(1 / reference.scale, (viewport.clientWidth - 80) / world.offsetWidth, (viewport.clientHeight - 180) / height);
+      const scale = Math.max(.02, Math.min(1 / reference.scale, (viewport.clientWidth - 80) / world.offsetWidth, (viewport.clientHeight - 180) / height));
       camera.scale = scale * reference.scale;
       camera.x = (viewport.clientWidth - world.offsetWidth * scale) / 2;
       camera.y = (viewport.clientHeight - height * scale) / 2 - top * scale;
       interaction.view = 'fit';
+      artboardIndex.querySelector('[aria-current]')?.removeAttribute('aria-current');
       paint();
     }
 
-    function focusPage(id) {
-      const page = document.getElementById(id);
-      if (!page || !page.classList.contains('artboard')) return;
-      const scale = Math.min(1 / reference.scale, (viewport.clientWidth - 100) / page.offsetWidth, (viewport.clientHeight - 200) / page.offsetHeight);
+    function focusArtboard(id) {
+      const board = document.getElementById(id);
+      if (!board?.classList.contains('artboard') || !activePage.contains(board)) return;
+      const scale = Math.max(.02, Math.min(1 / reference.scale, (viewport.clientWidth - 100) / board.offsetWidth, (viewport.clientHeight - 200) / board.offsetHeight));
       camera.scale = scale * reference.scale;
-      camera.x = (viewport.clientWidth - page.offsetWidth * scale) / 2 - page.offsetLeft * scale;
-      camera.y = (viewport.clientHeight - page.offsetHeight * scale) / 2 - page.offsetTop * scale;
-      interaction.focusedPage = id;
+      camera.x = (viewport.clientWidth - board.offsetWidth * scale) / 2 - board.offsetLeft * scale;
+      camera.y = (viewport.clientHeight - board.offsetHeight * scale) / 2 - board.offsetTop * scale;
+      interaction.focusedArtboard = id;
       interaction.view = 'free';
-      document.querySelectorAll('.page-index [data-go]').forEach(button => {
+      artboardIndex.querySelectorAll('[data-go]').forEach(button => {
         if (button.dataset.go === id) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
       paint();
-      page.focus({ preventScroll: true });
+      board.focus({ preventScroll: true });
+    }
+
+    function activeArtboards() {
+      return [...activePage.querySelectorAll('.artboard[id]')];
+    }
+
+    function pageId(page) { return page.dataset.pageId || 'v1'; }
+    function pageLabel(page) { return page.dataset.pageLabel || page.dataset.pageId || 'Page 1'; }
+    function artboardLabel(board) { return board.querySelector('.page-label h2')?.textContent.trim() || board.id; }
+
+    function indexButton(label, data, value) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.dataset[data] = value;
+      return button;
+    }
+
+    function showVersion(page) {
+      for (const version of versionPages) version.hidden = version !== page;
+      activePage = page;
+      const label = pageLabel(page);
+      pageMenu.querySelector('span').textContent = label;
+      pageMenu.title = label;
+      versionIndex.replaceChildren(...versionPages.slice().reverse().map(version => {
+        const button = indexButton(pageLabel(version), 'showVersion', pageId(version));
+        if (version === page) button.setAttribute('aria-current', 'page');
+        return button;
+      }));
+      const artboards = activeArtboards();
+      artboardIndex.replaceChildren(...artboards.map(board => indexButton(artboardLabel(board), 'go', board.id)));
+      interaction.focusedArtboard = artboards[0]?.id ?? null;
+      document.getElementById('present').setAttribute('aria-pressed', 'false');
+      renderAnnotations();
+      resetView();
     }
 
     function closeMenus() {
@@ -409,19 +485,360 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     function announce(message) {
       notice.textContent = message;
-      notice.hidden = false;
       clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => { notice.hidden = true; }, 3000);
+      noticeTimer = setTimeout(() => { notice.textContent = ''; }, 3000);
+    }
+
+    function download(content, type, filename) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: filename });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function exportHtml(id) {
-      const source = id ? document.getElementById(id).outerHTML : document.documentElement.outerHTML;
-      const styles = document.querySelector('style').textContent;
-      const html = id ? `<!doctype html><html><head><meta charset="utf-8"><title>${id}</title><style>${styles}html,body{height:auto;overflow:auto;padding:0;background:white}.artboard{transform:none}</style></head><body>${source}</body></html>` : '<!doctype html>\n' + source;
-      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-      const link = Object.assign(document.createElement('a'), { href: url, download: `${id || 'prototype-canvas'}.html` });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (id) {
+        const source = document.getElementById(id).outerHTML;
+        const styles = document.querySelector('style').textContent;
+        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${id}</title><style>${styles}html,body{height:auto;overflow:auto;padding:0;background:white}.artboard{transform:none}</style></head><body>${source}</body></html>`;
+        download(html, 'text/html', `${id}.html`);
+        return;
+      }
+      const copy = document.documentElement.cloneNode(true);
+      copy.querySelector('#annotations').replaceChildren();
+      copy.querySelector('#notice').textContent = '';
+      copy.querySelector('#embedded-annotations').textContent = JSON.stringify(annotationDocument).replaceAll('<', '\\u003c');
+      download('<!doctype html>\n' + copy.outerHTML, 'text/html', 'prototype-canvas.html');
+    }
+
+    const annotationTypes = { text: 'Text', note: 'Note', frame: 'Frame', rectangle: 'Rectangle', ellipse: 'Ellipse', pen: 'Pen' };
+    const annotationKey = `prototype:annotations:${location.pathname}`;
+    const pendingAnnotationKey = `${annotationKey}:pending`;
+    const annotationApi = '/api/annotations';
+    const useAnnotationApi = location.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(location.hostname);
+    let annotationDocument = { version: 1, annotations: [] };
+    let annotationBackend = 'loading';
+    let annotationSaveTimer = null;
+    let annotationsDirty = false;
+    let annotationsSaving = false;
+
+    function readAnnotationDocument(source) {
+      const saved = JSON.parse(source);
+      if (saved?.version !== 1 || !Array.isArray(saved.annotations) ||
+          !saved.annotations.every(annotation => annotation && typeof annotation === 'object' && !Array.isArray(annotation))) {
+        throw new Error('Invalid annotations document');
+      }
+      for (const annotation of saved.annotations) {
+        annotation.pageId ??= pageId(versionPages[0]);
+        if (annotation.type === 'pen' && Array.isArray(annotation.points?.[0])) {
+          annotation.x ??= annotation.points[0][0];
+          annotation.y ??= annotation.points[0][1];
+        }
+      }
+      return saved;
+    }
+
+    function readCachedAnnotations() {
+      try { return readAnnotationDocument(localStorage.getItem(annotationKey)); }
+      catch { return null; }
+    }
+
+    function cacheAnnotations(snapshot, pendingTime = null) {
+      try {
+        localStorage.setItem(annotationKey, snapshot);
+        if (pendingTime) localStorage.setItem(pendingAnnotationKey, pendingTime);
+        else localStorage.removeItem(pendingAnnotationKey);
+        return true;
+      }
+      catch { return false; }
+    }
+
+    function hasPendingAnnotations(timestamp) {
+      try { return localStorage.getItem(pendingAnnotationKey) === timestamp; }
+      catch { return false; }
+    }
+
+    function setAnnotationStatus(message) {
+      if (annotationStatus.textContent !== message) annotationStatus.textContent = message;
+    }
+
+    async function restoreAnnotations() {
+      const cached = readCachedAnnotations();
+      if (useAnnotationApi) {
+        setAnnotationStatus('正在读取标注…');
+        try {
+          const response = await fetch(annotationApi, { cache: 'no-store', signal: AbortSignal.timeout?.(3000) });
+          if (!response.ok) throw new Error('Annotations API unavailable');
+          const saved = readAnnotationDocument(await response.text());
+          annotationBackend = 'server';
+          // Recover edits that were cached before a debounced write could reach the server.
+          if (cached && hasPendingAnnotations(cached.updatedAt) &&
+              Date.parse(cached.updatedAt) > (Date.parse(saved.updatedAt) || 0)) {
+            annotationDocument = cached;
+            scheduleAnnotationSave();
+          } else {
+            annotationDocument = saved;
+            cacheAnnotations(JSON.stringify(saved));
+            setAnnotationStatus('已保存');
+          }
+        } catch { annotationBackend = 'browser'; }
+      } else annotationBackend = 'browser';
+
+      if (annotationBackend === 'browser') {
+        if (cached) annotationDocument = cached;
+        else {
+          const embedded = document.getElementById('embedded-annotations').textContent;
+          if (embedded) {
+            try { annotationDocument = readAnnotationDocument(embedded); }
+            catch { announce('无法读取导出的标注。'); }
+          }
+        }
+        setAnnotationStatus('仅浏览器本地保存');
+      }
+      renderAnnotations();
+    }
+
+    function scheduleAnnotationSave() {
+      const previousTime = Date.parse(annotationDocument.updatedAt) || 0;
+      annotationDocument.updatedAt = new Date(Math.max(Date.now(), previousTime + 1)).toISOString();
+      annotationsDirty = true;
+      setAnnotationStatus('正在保存…');
+      clearTimeout(annotationSaveTimer);
+      annotationSaveTimer = setTimeout(() => {
+        annotationSaveTimer = null;
+        void saveAnnotations();
+      }, 300);
+    }
+
+    async function saveAnnotations(keepalive = false) {
+      if (!annotationsDirty || annotationsSaving) return;
+      clearTimeout(annotationSaveTimer);
+      annotationSaveTimer = null;
+      annotationsDirty = false;
+      const snapshot = JSON.stringify(annotationDocument);
+      const timestamp = annotationDocument.updatedAt;
+      const cached = cacheAnnotations(snapshot, useAnnotationApi ? timestamp : null);
+      if (annotationBackend === 'server') {
+        annotationsSaving = true;
+        try {
+          const response = await fetch(annotationApi, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: snapshot, keepalive,
+            signal: keepalive ? undefined : AbortSignal.timeout?.(5000),
+          });
+          if (!response.ok) throw new Error('Annotation write failed');
+          if (hasPendingAnnotations(timestamp)) localStorage.removeItem(pendingAnnotationKey);
+        } catch { annotationBackend = 'browser'; }
+        finally { annotationsSaving = false; }
+      }
+      if (annotationsDirty) {
+        if (annotationSaveTimer === null) void saveAnnotations();
+        return;
+      }
+      if (annotationBackend === 'server') setAnnotationStatus('已保存');
+      else setAnnotationStatus(cached ? '仅浏览器本地保存' : '标注未保存');
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (!annotationsDirty) return;
+      if (annotationsSaving) cacheAnnotations(JSON.stringify(annotationDocument), annotationDocument.updatedAt);
+      else void saveAnnotations(true);
+    });
+
+    function isTextAnnotation(annotation) {
+      return annotation.type === 'text' || annotation.type === 'note';
+    }
+
+    function canRenderAnnotation(annotation) {
+      if (typeof annotation.id !== 'string' || !Object.hasOwn(annotationTypes, annotation.type) ||
+          !Number.isFinite(annotation.x) || !Number.isFinite(annotation.y)) return false;
+      if (isTextAnnotation(annotation)) return true;
+      if (annotation.type === 'pen') {
+        return Array.isArray(annotation.points) && annotation.points.length > 1 &&
+          annotation.points.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite));
+      }
+      return Number.isFinite(annotation.width) && annotation.width >= 0 &&
+        Number.isFinite(annotation.height) && annotation.height >= 0;
+    }
+
+    function makeAnnotation(type, x, y) {
+      const suffix = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      return { id: `ann-${suffix}`, type, pageId: pageId(activePage), x, y };
+    }
+
+    function associateArtboard(annotation) {
+      const origin = world.getBoundingClientRect();
+      const scale = camera.scale / reference.scale;
+      const x = origin.left + (annotation.x + (annotation.width ?? 0) / 2) * scale;
+      const y = origin.top + (annotation.y + (annotation.height ?? 0) / 2) * scale;
+      annotation.artboardId = null;
+      annotation.artboardLabel = null;
+      annotation.relX = null;
+      annotation.relY = null;
+      for (const board of activeArtboards().reverse()) {
+        const bounds = board.getBoundingClientRect();
+        if (x < bounds.left || x >= bounds.right || y < bounds.top || y >= bounds.bottom) continue;
+        annotation.artboardId = board.id;
+        annotation.artboardLabel = artboardLabel(board);
+        annotation.relX = Math.round(1000 * (x - bounds.left) / bounds.width) / 1000;
+        annotation.relY = Math.round(1000 * (y - bounds.top) / bounds.height) / 1000;
+        break;
+      }
+    }
+
+    function paintAnnotation(annotation, element) {
+      const { x, y, width, height } = annotation;
+      if (isTextAnnotation(annotation)) {
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+        element.querySelector('button').textContent = annotation.text || (annotation.type === 'note' ? 'New note' : 'Text');
+        return;
+      }
+
+      let geometry;
+      if (annotation.type === 'ellipse') geometry = { cx: x + width / 2, cy: y + height / 2, rx: width / 2, ry: height / 2 };
+      else if (annotation.type === 'pen') geometry = { points: annotation.points.map(point => point.join(',')).join(' ') };
+      else geometry = { x, y, width, height };
+      for (const shape of element.children) {
+        for (const [attribute, value] of Object.entries(geometry)) shape.setAttribute(attribute, value);
+      }
+    }
+
+    function annotationElement(annotation) {
+      let element;
+      if (isTextAnnotation(annotation)) {
+        element = document.createElement('div');
+        element.className = `annotation annotation-text ${annotation.type}`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', 'false');
+        button.title = 'Double-click to edit';
+        element.append(button);
+      } else {
+        const svgNamespace = 'http://www.w3.org/2000/svg';
+        const tag = annotation.type === 'ellipse' ? 'ellipse' : annotation.type === 'pen' ? 'polyline' : 'rect';
+        element = document.createElementNS(svgNamespace, 'svg');
+        element.setAttribute('class', 'annotation annotation-shape');
+        element.setAttribute('role', 'button');
+        element.setAttribute('tabindex', '0');
+        element.setAttribute('aria-label', annotationTypes[annotation.type]);
+        element.setAttribute('aria-pressed', 'false');
+        for (const className of ['annotation-stroke', 'annotation-hit']) {
+          const shape = document.createElementNS(svgNamespace, tag);
+          shape.setAttribute('class', className);
+          element.append(shape);
+        }
+      }
+      element.dataset.annotationId = annotation.id;
+      element.dataset.type = annotation.type;
+      paintAnnotation(annotation, element);
+      return element;
+    }
+
+    function renderAnnotations() {
+      interaction.selected = null;
+      annotationLayer.replaceChildren(...annotationDocument.annotations
+        .filter(annotation => annotation.pageId === pageId(activePage) && canRenderAnnotation(annotation))
+        .map(annotationElement));
+    }
+
+    function annotationFor(element) {
+      return annotationDocument.annotations.find(annotation => annotation.id === element.dataset.annotationId);
+    }
+
+    function annotationControl(element) { return element.querySelector('button') ?? element; }
+
+    function selectAnnotation(element) {
+      if (interaction.selected) annotationControl(interaction.selected).setAttribute('aria-pressed', 'false');
+      interaction.selected = element;
+      if (element) annotationControl(element).setAttribute('aria-pressed', 'true');
+    }
+
+    function editAnnotation(element) {
+      if (element.querySelector('textarea')) return;
+      const annotation = annotationFor(element);
+      if (!annotation || !isTextAnnotation(annotation)) return;
+      const button = annotationControl(element);
+      const field = document.createElement('textarea');
+      field.rows = annotation.type === 'note' ? 3 : 2;
+      field.value = annotation.text ?? '';
+      field.placeholder = annotation.type === 'note' ? 'New note' : 'Text';
+      field.setAttribute('aria-label', `Edit ${annotation.type}`);
+      field.addEventListener('input', () => {
+        annotation.text = field.value;
+        scheduleAnnotationSave();
+      });
+      field.addEventListener('blur', () => {
+        field.remove();
+        paintAnnotation(annotation, element);
+        button.hidden = false;
+      }, { once: true });
+      field.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.isComposing) return;
+        event.stopPropagation();
+        field.blur();
+        button.focus({ preventScroll: true });
+      });
+      selectAnnotation(element);
+      button.hidden = true;
+      element.append(field);
+      field.focus({ preventScroll: true });
+    }
+
+    function addAnnotation(annotation) {
+      associateArtboard(annotation);
+      annotationDocument.annotations.push(annotation);
+      scheduleAnnotationSave();
+    }
+
+    function annotationMarkdown() {
+      const lines = ['# 原型标注'];
+      const grouped = new Map();
+      for (const annotation of annotationDocument.annotations) {
+        const id = annotation.pageId;
+        if (!grouped.has(id)) grouped.set(id, []);
+        grouped.get(id).push(annotation);
+      }
+      for (const [id, annotations] of grouped) {
+        const version = versionPages.find(page => pageId(page) === id);
+        lines.push('', `## ${version ? pageLabel(version) : id} (\`${id}\`)`, '');
+        for (const annotation of annotations) {
+          const { type, x, y, width, height, artboardId, artboardLabel, text } = annotation;
+          const board = artboardId ? `${artboardLabel || artboardId} (\`${artboardId}\`)` : '空白画布';
+          let position = `坐标 \`(${Math.round(x)}, ${Math.round(y)})\``;
+          if (width !== undefined && height !== undefined) position += ` · \`${Math.round(width)} × ${Math.round(height)}\``;
+          if (type === 'pen') position += ` · ${annotation.points?.length ?? 0} 个点`;
+          lines.push(`- **${type}** · ${board} · ${position}`);
+          if (typeof text === 'string' && text) lines.push(...text.split('\n').map(line => `  > ${line}`));
+        }
+      }
+      if (!grouped.size) lines.push('', '暂无标注。');
+      return lines.join('\n') + '\n';
+    }
+
+    function copyWithSelection(text) {
+      const previousFocus = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+      field.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0;';
+      document.body.append(field);
+      field.select();
+      try { return document.execCommand('copy'); }
+      catch { return false; }
+      finally {
+        field.remove();
+        previousFocus?.focus({ preventScroll: true });
+      }
+    }
+
+    async function copyAnnotations() {
+      const markdown = annotationMarkdown();
+      try { await navigator.clipboard.writeText(markdown); }
+      catch {
+        if (!copyWithSelection(markdown)) {
+          announce('无法访问剪贴板，请导出 annotations.json。');
+          return;
+        }
+      }
+      announce('已复制标注（Markdown）');
     }
 
     document.addEventListener('click', event => {
@@ -432,14 +849,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         closeMenus();
         menu.hidden = !opening;
         popupButton.setAttribute('aria-expanded', String(opening));
+        if (opening && event.detail === 0) menu.querySelector('button')?.focus();
+        return;
+      }
+      const version = event.target.closest('[data-show-version]');
+      if (version) {
+        const page = versionPages.find(page => pageId(page) === version.dataset.showVersion);
+        if (page && page !== activePage) showVersion(page);
+        closeMenus();
+        pageMenu.focus();
         return;
       }
       const destination = event.target.closest('[data-go]');
-      if (destination) { focusPage(destination.dataset.go); closeMenus(); }
+      if (destination) { focusArtboard(destination.dataset.go); closeMenus(); }
       const exportButton = event.target.closest('[data-export]');
       if (exportButton) exportHtml(exportButton.dataset.export);
       const settings = event.target.closest('[data-board-settings]');
-      if (settings) { focusPage(settings.dataset.boardSettings); document.getElementById('view-options').hidden = false; }
+      if (settings) { focusArtboard(settings.dataset.boardSettings); document.getElementById('view-options').hidden = false; }
       if (!event.target.closest('.floating-menu, [data-chrome]')) closeMenus();
     });
     document.getElementById('fit-all').addEventListener('click', () => { fitAll(); closeMenus(); });
@@ -448,6 +874,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     document.getElementById('actual-size').addEventListener('click', () => { zoomAt(1, viewport.clientWidth / 2, viewport.clientHeight / 2); closeMenus(); });
     for (const id of ['reset-reference', 'reset-view']) document.getElementById(id).addEventListener('click', () => { resetView(); closeMenus(); });
     document.getElementById('export-canvas').addEventListener('click', () => exportHtml());
+    document.getElementById('copy-annotations').addEventListener('click', () => {
+      if (annotationBackend !== 'loading') void copyAnnotations();
+    });
+    document.getElementById('download-annotations').addEventListener('click', () => {
+      if (annotationBackend !== 'loading') download(JSON.stringify(annotationDocument, null, 2) + '\n', 'application/json', 'annotations.json');
+    });
     document.getElementById('fullscreen').addEventListener('click', async () => {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
@@ -472,107 +904,212 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     document.getElementById('present').addEventListener('click', event => {
       const presenting = event.currentTarget.getAttribute('aria-pressed') !== 'true';
       event.currentTarget.setAttribute('aria-pressed', String(presenting));
-      if (presenting) focusPage(interaction.focusedPage);
+      if (presenting) focusArtboard(interaction.focusedArtboard);
       else resetView();
     });
     document.addEventListener('keydown', event => {
+      if (event.isComposing) return;
       if (event.key === 'Escape') {
+        const trigger = document.querySelector('[data-popup][aria-expanded="true"]');
         closeMenus();
+        if (trigger) {
+          trigger.focus();
+          return;
+        }
+        selectAnnotation(null);
         if (document.getElementById('present').getAttribute('aria-pressed') === 'true') {
           document.getElementById('present').setAttribute('aria-pressed', 'false');
           resetView();
         }
+        return;
+      }
+      if (interaction.tool !== 'pointer' || interaction.gesture || document.body.dataset.closed === 'true' ||
+          event.target.isContentEditable || event.target.closest('input, textarea, select')) return;
+
+      const focused = event.target.closest('[data-annotation-id]');
+      if (focused?.matches('svg') && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        selectAnnotation(focused);
+        return;
+      }
+      const selected = interaction.selected;
+      if (!selected) return;
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        const id = selected.dataset.annotationId;
+        annotationDocument.annotations = annotationDocument.annotations.filter(annotation => annotation.id !== id);
+        selectAnnotation(null);
+        if (selected.contains(document.activeElement)) viewport.focus({ preventScroll: true });
+        selected.remove();
+        scheduleAnnotationSave();
+      } else if (focused === selected) {
+        const offsets = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };
+        if (!Object.hasOwn(offsets, event.key)) return;
+        event.preventDefault();
+        moveAnnotation(selected, ...offsets[event.key]);
       }
     });
 
-    document.querySelectorAll('#dock [data-tool]').forEach(button => button.addEventListener('click', () => {
-      interaction.tool = button.dataset.tool;
-      viewport.dataset.tool = interaction.tool;
-      document.querySelectorAll('#dock [data-tool]').forEach(tool => tool.setAttribute('aria-pressed', String(tool === button)));
-    }));
+    function selectTool(tool) {
+      interaction.tool = tool;
+      viewport.dataset.tool = tool;
+      if (tool !== 'pointer') selectAnnotation(null);
+      document.querySelectorAll('#dock [data-tool]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tool === tool)));
+    }
+
+    document.querySelectorAll('#dock [data-tool]').forEach(button => {
+      button.addEventListener('click', () => selectTool(button.dataset.tool));
+    });
+    annotationLayer.addEventListener('dblclick', event => {
+      if (interaction.tool === 'pointer' && event.target.matches('.annotation-text > button')) editAnnotation(event.target.parentElement);
+    });
+    annotationLayer.addEventListener('click', event => {
+      if (interaction.tool === 'pointer' && event.detail === 0 && event.target.matches('.annotation-text > button')) editAnnotation(event.target.parentElement);
+    });
+
+    function moveAnnotation(element, dx, dy) {
+      const annotation = annotationFor(element);
+      if (!annotation) return;
+      annotation.x += dx;
+      annotation.y += dy;
+      if (annotation.type === 'pen') annotation.points = annotation.points.map(([x, y]) => [x + dx, y + dy]);
+      associateArtboard(annotation);
+      paintAnnotation(annotation, element);
+      scheduleAnnotationSave();
+    }
+
     viewport.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || event.target.closest('[data-chrome], .annotation, #canvas-heading')) return;
-      if (event.target.closest('.screen') && interaction.tool !== 'hand') return;
-      const rect = viewport.getBoundingClientRect();
-      const x = (event.clientX - rect.left - camera.x) / (camera.scale / reference.scale);
-      const y = (event.clientY - rect.top - camera.y) / (camera.scale / reference.scale);
-      if (interaction.tool === 'text' || interaction.tool === 'note') {
-        const text = document.createElement('div');
-        text.className = `annotation ${interaction.tool}`;
-        text.contentEditable = 'true';
-        text.textContent = interaction.tool === 'note' ? 'New note' : 'Text';
-        Object.assign(text.style, { left: `${x}px`, top: `${y}px` });
-        world.append(text);
-        text.focus();
-        return;
+      if (event.button !== 0 || interaction.gesture || event.target.closest('[data-chrome], .annotation textarea, #canvas-heading')) return;
+      const tool = interaction.tool;
+      const target = tool === 'pointer' ? event.target.closest('[data-annotation-id]') : null;
+      const gesture = { id: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
+      let captureTarget = viewport;
+      if (target) {
+        selectAnnotation(target);
+        annotationControl(target).focus({ preventScroll: true });
+        Object.assign(gesture, { mode: 'move', element: target });
+        captureTarget = event.target;
+      } else if (tool === 'pointer' || tool === 'hand') {
+        selectAnnotation(null);
+        if (tool === 'pointer' && event.target.closest('.screen')) return;
+        Object.assign(gesture, { mode: 'pan', cameraX: camera.x, cameraY: camera.y });
+        viewport.classList.add('dragging');
+      } else {
+        event.preventDefault();
+        viewport.setPointerCapture(event.pointerId);
+        if (annotationBackend === 'loading') return;
+
+        const origin = world.getBoundingClientRect();
+        const scale = camera.scale / reference.scale;
+        const x = (event.clientX - origin.left) / scale;
+        const y = (event.clientY - origin.top) / scale;
+        const annotation = makeAnnotation(tool, x, y);
+        if (isTextAnnotation(annotation)) {
+          annotation.text = '';
+          const element = annotationElement(annotation);
+          annotationLayer.append(element);
+          addAnnotation(annotation);
+          selectTool('pointer');
+          editAnnotation(element);
+          return;
+        }
+        if (tool === 'pen') annotation.points = [[x, y]];
+        else Object.assign(annotation, { width: 0, height: 0 });
+        const element = annotationElement(annotation);
+        annotationLayer.append(element);
+        Object.assign(gesture, { mode: 'draw', element, annotation, x, y });
       }
-      const gesture = { id: event.pointerId, startX: event.clientX, startY: event.clientY, cameraX: camera.x, cameraY: camera.y, x, y, points: [[x, y]] };
-      if (interaction.tool !== 'pointer' && interaction.tool !== 'hand') {
-        const kind = interaction.tool === 'ellipse' ? 'ellipse' : interaction.tool === 'pen' ? 'path' : 'rect';
-        gesture.shape = document.createElementNS('http://www.w3.org/2000/svg', kind);
-        gesture.shape.setAttribute('fill', interaction.tool === 'frame' ? '#ffffff' : 'none');
-        gesture.shape.setAttribute('stroke', '#3d78c9');
-        gesture.shape.setAttribute('stroke-width', '3');
-        document.getElementById('annotations').append(gesture.shape);
-      } else viewport.classList.add('dragging');
       interaction.gesture = gesture;
-      interaction.view = 'free';
-      viewport.setPointerCapture(event.pointerId);
+      captureTarget.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
-    viewport.addEventListener('pointermove', event => {
-      const drag = interaction.gesture;
-      if (!drag || event.pointerId !== drag.id) return;
-      if (!drag.shape) {
-        camera.x = drag.cameraX + event.clientX - drag.startX;
-        camera.y = drag.cameraY + event.clientY - drag.startY;
+
+    function updateGesture(event) {
+      const gesture = interaction.gesture;
+      if (!gesture || event.pointerId !== gesture.id) return;
+      const clientDX = event.clientX - gesture.startX;
+      const clientDY = event.clientY - gesture.startY;
+      if (gesture.mode === 'pan') {
+        camera.x = gesture.cameraX + clientDX;
+        camera.y = gesture.cameraY + clientDY;
+        interaction.view = 'free';
         paint();
         return;
       }
-      const x = drag.x + (event.clientX - drag.startX) / (camera.scale / reference.scale);
-      const y = drag.y + (event.clientY - drag.startY) / (camera.scale / reference.scale);
-      const width = Math.abs(x - drag.x), height = Math.abs(y - drag.y);
-      const values = drag.shape.tagName === 'ellipse' ? { cx: (x + drag.x) / 2, cy: (y + drag.y) / 2, rx: width / 2, ry: height / 2 } : { x: Math.min(x, drag.x), y: Math.min(y, drag.y), width, height };
-      if (drag.shape.tagName === 'path') {
-        drag.points.push([x,y]);
-        drag.shape.setAttribute('d', drag.points.map((point,index) => `${index ? 'L' : 'M'}${point.join(' ')}`).join(' '));
-      } else for (const [key, value] of Object.entries(values)) drag.shape.setAttribute(key, value);
-    });
-    function endDrag(event) {
-      if (!interaction.gesture || event.pointerId !== interaction.gesture.id) return;
-      interaction.gesture = null;
-      if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
-      viewport.classList.remove('dragging');
+
+      if (!gesture.moved && Math.hypot(clientDX, clientDY) < 3) return;
+      gesture.moved = true;
+      const scale = camera.scale / reference.scale;
+      const dx = clientDX / scale;
+      const dy = clientDY / scale;
+      if (gesture.mode === 'move') {
+        gesture.element.style.translate = `${dx}px ${dy}px`;
+        Object.assign(gesture, { dx, dy });
+        return;
+      }
+
+      const annotation = gesture.annotation;
+      const x = gesture.x + dx;
+      const y = gesture.y + dy;
+      if (annotation.type === 'pen') {
+        const [lastX, lastY] = annotation.points.at(-1);
+        if (x !== lastX || y !== lastY) annotation.points.push([x, y]);
+      } else {
+        Object.assign(annotation, { x: Math.min(x, gesture.x), y: Math.min(y, gesture.y), width: Math.abs(dx), height: Math.abs(dy) });
+      }
+      paintAnnotation(annotation, gesture.element);
     }
-    viewport.addEventListener('pointerup', endDrag);
-    viewport.addEventListener('pointercancel', endDrag);
-    viewport.addEventListener('lostpointercapture', endDrag);
+
+    function endGesture(event) {
+      const gesture = interaction.gesture;
+      if (!gesture || event.pointerId !== gesture.id) return;
+      const finished = event.type === 'pointerup';
+      if (finished) updateGesture(event);
+      interaction.gesture = null;
+      viewport.classList.remove('dragging');
+      if (gesture.mode === 'draw') {
+        if (finished && gesture.moved) addAnnotation(gesture.annotation);
+        else gesture.element.remove();
+      } else if (gesture.mode === 'move') {
+        gesture.element.style.translate = '';
+        if (finished && gesture.moved) moveAnnotation(gesture.element, gesture.dx, gesture.dy);
+      }
+    }
+    viewport.addEventListener('pointermove', updateGesture);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) viewport.addEventListener(type, endGesture);
     viewport.addEventListener('wheel', event => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
+      if (interaction.gesture) return;
       const rect = viewport.getBoundingClientRect();
       zoomAt(camera.scale * Math.exp(-event.deltaY * .005), event.clientX - rect.left, event.clientY - rect.top);
     }, { passive: false });
 
-    let saved = Object.fromEntries(new FormData(form));
-    document.getElementById('cancel-edit').addEventListener('click', () => {
-      for (const [name, value] of Object.entries(saved)) form.elements.namedItem(name).value = value;
-    });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      saved = Object.fromEntries(new FormData(form));
-      document.querySelectorAll('[data-event-name]').forEach(element => element.textContent = saved.name);
-      document.querySelectorAll('[data-event-date]').forEach(element => element.textContent = saved.date.replaceAll('-', '.'));
-      document.querySelectorAll('[data-event-kind]').forEach(element => element.textContent = saved.kind);
-      document.querySelectorAll('[data-event-description]').forEach(element => element.textContent = saved.description);
-      focusPage('page-detail');
-      announce('已保存演示修改，刷新后恢复初始数据。');
-    });
+    const form = document.getElementById('event-form');
+    if (form) {
+      const samplePage = form.closest('[data-page-id]') ?? world;
+      let saved = Object.fromEntries(new FormData(form));
+      document.getElementById('cancel-edit')?.addEventListener('click', () => {
+        for (const [name, value] of Object.entries(saved)) form.elements.namedItem(name).value = value;
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        saved = Object.fromEntries(new FormData(form));
+        samplePage.querySelectorAll('[data-event-name]').forEach(element => element.textContent = saved.name);
+        samplePage.querySelectorAll('[data-event-date]').forEach(element => element.textContent = saved.date.replaceAll('-', '.'));
+        samplePage.querySelectorAll('[data-event-kind]').forEach(element => element.textContent = saved.kind);
+        samplePage.querySelectorAll('[data-event-description]').forEach(element => element.textContent = saved.description);
+        focusArtboard('page-detail');
+        announce('已保存演示修改，刷新后恢复初始数据。');
+      });
+    }
     new ResizeObserver(() => {
       if (interaction.view === 'reference') resetView();
       else if (interaction.view === 'fit') fitAll();
     }).observe(viewport);
-    resetView();
+    closeMenus();
+    showVersion(activePage);
+    void restoreAnnotations();
   </script>
 </body>
 </html>

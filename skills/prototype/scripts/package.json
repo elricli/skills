@@ -1,0 +1,11 @@
+{
+  "name": "@elricli/prototype-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/pngjs": "6.0.5"
+  }
+}

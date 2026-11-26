@@ -11,6 +11,11 @@
       "request": "ASK Claude 这个按钮需要去掉！",
       "effect": "Remove the button and its popover; compact and recenter the remaining tool palette.",
       "regions": [[718, 1790, 1284, 1865]]
+    },
+    "compact-chrome": {
+      "request": "收敛顶部栏、悬浮胶囊和底部工具栏尺寸，并在标题栏显示标注保存状态。",
+      "effect": "Use the 44 px title bar, 34 px floating controls, and 42 px centered tool palette. Include the save status in the title bar.",
+      "regions": [[0, 0, 2000, 70], [3, 60, 146, 150], [1776, 60, 2000, 150], [718, 1790, 1284, 1865]]
     }
   },
   "regions": {
