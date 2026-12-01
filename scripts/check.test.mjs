@@ -7,13 +7,18 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const checker = fileURLToPath(new URL("./check.mjs", import.meta.url));
+const pluginDirs = [".claude-plugin", ".codex-plugin", ".antigravity-plugin"];
 const skill = (policy, body = "") =>
   ["---", "name: example", "description: Example skill.", policy, "---", "", body].join("\n");
 
-function check(t, content, { metadata = "policy:\n  allow_implicit_invocation: false\n", versions = ["0.1.1", "0.1.1"] } = {}) {
+function check(t, content, {
+  metadata = "policy:\n  allow_implicit_invocation: false\n",
+  versions = ["0.1.1", "0.1.1", "0.1.1"],
+  antigravitySkills,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), "skills-check-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const dir of ["skills/example", "skills/other", ".claude-plugin", ".codex-plugin"]) {
+  for (const dir of ["skills/example", "skills/other", ...pluginDirs]) {
     mkdirSync(join(root, dir), { recursive: true });
   }
   for (const name of ["example", "other"]) {
@@ -27,8 +32,9 @@ function check(t, content, { metadata = "policy:\n  allow_implicit_invocation: f
     join(root, "skills/other/SKILL.md"),
     skill("disable-model-invocation: true").replace("name: example", "name: other"),
   );
-  for (const [index, dir] of [".claude-plugin", ".codex-plugin"].entries()) {
-    writeFileSync(join(root, dir, "plugin.json"), JSON.stringify({ skills: "./skills/", version: versions[index] }));
+  for (const [index, dir] of pluginDirs.entries()) {
+    const skills = dir === ".antigravity-plugin" ? antigravitySkills : "./skills/";
+    writeFileSync(join(root, dir, "plugin.json"), JSON.stringify({ skills, version: versions[index] }));
   }
   writeFileSync(join(root, "README.md"), "| \u0060example\u0060 |\n| \u0060other\u0060 |\n");
   return spawnSync(process.execPath, [checker], { cwd: root, encoding: "utf8" });
@@ -94,7 +100,7 @@ for (const metadata of [null, "", "allow_implicit_invocation: false\n", "policy:
     assert.match(result.stderr, /skills\/example\/agents\/openai.yaml/);
   });
 }
-for (const versions of [["0.1.1", "0.1.0"], ["invalid", "invalid"], [null, null]]) {
+for (const versions of [["0.1.1", "0.1.0", "0.1.1"], ["0.1.1", "0.1.1", "0.1.0"], ["invalid", "invalid", "invalid"], [null, null, null]]) {
   test(`rejects plugin version drift ${JSON.stringify(versions)}`, (t) => {
     const result = check(t, skill("disable-model-invocation: true"), { versions });
     assert.equal(result.status, 1);
@@ -102,14 +108,21 @@ for (const versions of [["0.1.1", "0.1.0"], ["invalid", "invalid"], [null, null]
   });
 }
 
+test("rejects an explicit Antigravity skill list", (t) => {
+  const result = check(t, skill("disable-model-invocation: true"), { antigravitySkills: ["./skills/example"] });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\.antigravity-plugin\/plugin\.json must omit "skills"/);
+});
+
 for (const matching of [true, false]) {
-  test(`version bump ${matching ? "updates both manifests" : "rejects drift without writing"}`, (t) => {
+  test(`version bump ${matching ? "updates every manifest" : "rejects drift without writing"}`, (t) => {
     const root = mkdtempSync(join(tmpdir(), "skills-bump-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
-    const files = [".claude-plugin", ".codex-plugin"].map((dir, index) => {
+    const files = pluginDirs.map((dir) => {
       mkdirSync(join(root, dir));
       const file = join(root, dir, "plugin.json");
-      writeFileSync(file, JSON.stringify({ name: "example", version: index && !matching ? "0.1.0" : "0.1.1" }));
+      const version = dir === ".antigravity-plugin" && !matching ? "0.1.0" : "0.1.1";
+      writeFileSync(file, JSON.stringify({ name: "example", version }));
       return file;
     });
     const before = files.map((file) => readFileSync(file, "utf8"));

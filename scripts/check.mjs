@@ -4,8 +4,7 @@
 // Rules:
 //   - every skills/<dir>/ has a SKILL.md with a `name:` frontmatter field
 //   - every skill explicitly sets disable-model-invocation: true in frontmatter
-//   - .claude-plugin/plugin.json "skills" == the skills dir (auto-discovered, no hand list)
-//   - .codex-plugin/plugin.json "skills" == the skills dir
+//   - plugin manifests use the skills dir without a hand-maintained list
 //   - README "What's inside" table lists exactly the skills on disk
 //   - model instructions do not restore model rule files or fixed model fallbacks
 //
@@ -54,21 +53,26 @@ const readJson = (file) => {
 
 const versions = [];
 
-// both plugin manifests auto-discover the skills dir — never a hand-maintained array
-for (const file of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]) {
+const skillDirectories = {
+  ".claude-plugin/plugin.json": "./skills/",
+  ".codex-plugin/plugin.json": "./skills/",
+  ".antigravity-plugin/plugin.json": undefined,
+};
+
+for (const [file, skillDirectory] of Object.entries(skillDirectories)) {
   const doc = readJson(file);
   if (!/^\d+\.\d+\.\d+$/.test(doc.version ?? "")) {
     errors.push(`${file} must have a numeric major.minor.patch version`);
   }
   versions.push(doc.version);
-  if (Array.isArray(doc.skills)) {
-    errors.push(`${file} "skills" is a hand-maintained array; use "./skills/" so it cannot drift from skills/`);
-  } else if (doc.skills !== "./skills/") {
-    errors.push(`${file} "skills" should be "./skills/" (auto-discover), got ${JSON.stringify(doc.skills)}`);
+  if (doc.skills !== skillDirectory) {
+    errors.push(skillDirectory === undefined
+      ? `${file} must omit "skills" to use the default skills/ directory`
+      : `${file} "skills" must be "${skillDirectory}" to discover skills from disk`);
   }
 }
 
-if (versions[0] !== versions[1]) errors.push("Claude Code and Codex plugin versions must match");
+if (!versions.every((version) => version === versions[0])) errors.push("Plugin versions must match");
 
 // README "What's inside" table is the human-readable index and must match disk
 const readme = readFileSync("README.md", "utf8");

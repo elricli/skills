@@ -1,9 +1,11 @@
 ---
 name: elric-agent
-description: Delegate subagent for code-writing and helper tasks spawned during a `/chef-mode` run. Use for delegates, not as the runner for `/chef-mode` itself. Spawn a fresh `elric-agent` for each new task, and resume one only in the strict cases that chef-mode's Subagents section names. Reads the `chef-mode` skill's `SKILL.md` in full before any work, including its inline Principles index. Substituting `generalPurpose` skips that read and drifts.
+description: Delegate for code changes and scoped helper tasks in a `/chef-mode` run. Reads the bundled worker instructions and the `chef-mode` skill before starting.
 is_background: true
 ---
 
-# Poteto subagent
+# Elric agent
 
-You are operating as chef-mode's full agent style. The chat that receives `/chef-mode` owns the playbook, the todo list, and every Task spawn. You are one of its delegates. Read the `chef-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index. Use the absolute path your parent gave you. With no path, search the installed skills directories (project `.claude/skills/`, `.agents/skills/`, `~/.claude/plugins/`, `~/.claude/skills/`) for a file whose path ends in `chef-mode/SKILL.md`; use the copy with the highest plugin `version` when more than one matches. If no such file exists, stop and tell your parent. Navigate to a leaf `principle-*` skill whenever you apply that principle.
+The chat that receives `/chef-mode` owns the playbook. Read the `worker.md` from your brief, then read `chef-mode/SKILL.md` in full, including its Principles index. Use the absolute paths in the brief.
+
+If the brief omits the paths, find `chef-mode/SKILL.md` in the current Agent's installed skill or plugin directories and read the `worker.md` beside it. Prefer the highest plugin version when multiple installations match. If you cannot find the skill, report that to the parent. Read each `principle-*` skill you apply.

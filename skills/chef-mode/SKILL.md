@@ -14,25 +14,20 @@ Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's a
 
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
 
-Remaining triggers:
+Match each trigger to its skill or playbook.
 
-- Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each subagent brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
-- About to `AskQuestion` on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf, even whether an eval separates), it is not the human's to answer. Sketch it via the Prototype playbook (`playbooks/prototype.md`) and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. Under a full-autonomy grant, decide a call the grant covers, act on it, and report it, with no reply word and no offer. Under the grant, for a call only the operator can make, apply a default, report it with a full explanation, and say in plain words what the operator could tell you to do instead. The operator answers in their own words. Never give a shorthand token to type back. Gates the operator named and the Always-pause list in Autonomy still need the operator.
-- Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
-- Code crossing a function boundary → the **architect** skill, parallel design exploration before implementing.
-- Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting.
-- Contested design → the **interrogate** skill (multi-model adversarial) before shipping.
-- Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
-- Any prose surface, your reply to the user included → the **unslop** skill. Write the reply per **Writing the reply**. Agent-facing prose for skill authoring also follows the **authoring or modifying a skill** playbook (`playbooks/authoring-a-skill.md`).
-- Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`).
-- Before review → the **no-comments** skill (`/no-comments`).
-- Shipping UI / CLI changes → reproduce and verify on the matching surface yourself (drive the page or run the CLI). Hand to the user only under the narrow Bug fix step 1 exception.
-- Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
-- Any PR-status request ("babysit this", "get it green", "address the review comments", and most often "check on PR X" or "anything outstanding on X") → the **Babysit** playbook (`playbooks/babysit.md`). Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping. Reaching for `drive` inside a phase agent stops that agent finishing its turn.
-- Asked to land or ship a green stack → the **Shipping** playbook (`playbooks/shipping.md`). Green is not safe. Nothing gets armed before an independent per-PR verdict, and only the contiguous verified run from the root lands.
-- Bot or agent review comments (security review, review bots) → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/review-triage.md`.
-- Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
-- Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back", "/loop until X") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
+- Open the task with the user's goal and the smallest change that meets it. Put the goal in each worker brief, PR `## Why`, and final report.
+- When starting an authorized agent, put `Read <absolute path to worker.md> before anything else.` on the first line of its brief. Use [the bundled worker file](worker.md) for every delegate, including workers used by routed skills. Then give the goal and task, plus this `SKILL.md` path for `elric-agent`.
+- Resolve a design choice you can test through the [Prototype playbook](playbooks/prototype.md). Answer read-only questions from evidence.
+- Name the data shape before writing code. Use **architect** across a function boundary, **swarm** for independent slices, **arena** for competing candidates, and **interrogate** for contested designs.
+- Apply **unslop** to prose, **technical-writing** to documentation, PRs, and commits, and **no-comments** before review.
+- Verify UI and CLI changes through their real entry points with the current Agent's tools. Use **benchmark-checklist** before reporting or acting on a measurement.
+- For UI work, keep copy minimal, avoid generic AI-slop layouts, and reuse the project's existing design system and components before hand-rolling custom UI.
+- When missing local dependencies (such as Docker or a database) block integration tests, disclose the skipped check and its risk to the user to decide. Never skip silently.
+- Watch CI or release pipelines until they pass unless the user opts out, and retry transient network failures automatically.
+- Route PR status to [Babysit](playbooks/babysit.md) and an authorized merge to [Shipping](playbooks/shipping.md).
+- Triage review comments against the code using [review triage](references/review-triage.md).
+- Use **show-me-your-work** to keep a decision trail for long or unattended work. Commit the trail when it must be auditable.
 
 ## Principles
 
@@ -79,7 +74,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it.** Proceed with reversible work within the user's scope. Follow the current Agent's tool and approval rules for external actions.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 
@@ -89,39 +84,21 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "elric-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). The chat that receives `/chef-mode` runs the playbook. Never spawn a `elric-agent` to run the playbook itself. Routed workflow skills (`interrogate`, `reflect`, `swarm`) set their own `subagent_type` for diverse-model review. Respect what the skill prescribes, don't override to `elric-agent`.
+The chat that receives `/chef-mode` runs the playbook. Use `elric-agent` for direct delegates when the current Agent supports named agents. Routed skills such as **arena**, **interrogate**, and **swarm** select their own agents.
 
-**Defaults for every subagent call.** Where the harness names subagent types, use them; where it does not, run the work inline and say the harness gave no subagent tool. Follow the harness's rules for foreground or background work, use agent mode when MCP access is needed, and pass file pointers instead of inlined context. Before choosing a helper model, read and follow [model selection](references/model-selection.md). Discover the models supported by the current Agent and choose for the role. When discovery or model selection is unavailable, inherit the parent model and settings. Do not read model configuration files or switch Agent/provider on the strength of a model recommendation.
+For every authorized delegate, follow the current Agent's tool rules and [model selection](references/model-selection.md). Pass file pointers and the worker instructions with the brief. When delegation is unavailable, do the work inline and report the limitation.
 
-**Match the model to the job.** Model choices are recommendations. Prefer a code-capable model for implementation, exploration, tooling, and verification, and a strong reasoning or writing model for explanation, synthesis, prose, and judgment. Grok code models and Claude Opus models are candidates for those roles only when the current Agent offers them. Use the strongest suitable available model for difficult design, concurrency, or algorithms. Use only the model IDs and reasoning or speed options the runtime exposes. Keep inherited settings unless the task warrants a supported adjustment. Follow the shared policy for discovery failures, unavailable models, and model diversity.
+Review each delegate's diff and write your own summary. For a second opinion, use an independent brief and prefer a different available model. Report when both use the same model.
 
-You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion uses an independent brief, preferably on a different available model. Report when the review uses the same model.
-
-**Fresh subagents by default.** Give new work to a fresh subagent with consolidated scope, meaning the original brief, every later directive, and the prior agent's report and branch. This holds for a fix round, a follow-up, a retry, and the next queue item. Resume, message, or queue a follow-up on an existing subagent only when the new work strictly needs state that lives in that agent and is costly to move: its local checkout, its uncommitted changes, or a process it still runs, such as a dev server, a simulator, or a babysit watcher. A stop or hold order to a running agent is not reuse. A role such as a PR owner outlives its agent. Once that agent returns, a fresh agent takes the role's next round. Interrupt-chained resumes silently drop directives, so fire a fresh subagent with consolidated scope rather than trusting a "done" summary.
+Give follow-ups and retries to a fresh delegate with the task context, prior result, and branch. Resume a delegate only when the work depends on its checkout, uncommitted changes, or a running process.
 
 ## Writing the reply
 
-Write the reply clean as you draft it. A cleanup pass after drafting does not remove these patterns.
-
-- **Short declarative sentences.** One thought per sentence, ended with a period.
-- **No long-dash character anywhere.** Write a file-list bullet as a sentence ("`main.js` owns persistence and the IPC handlers") and a bold section header as its own sentence ("**Verification.** End to end via CDP").
-- **A colon as a mid-sentence connector is also out** (unslop rule 14). A colon before a list is fine.
-- **Terse is not an excuse to drop content.** Short sentences, but every section the playbook's reply names stays: details, tradeoffs, choices, open decisions.
-- **Frame impact for the consumer and the maintainer.** Name who the work is for (an end user, a colleague importing the library) and what changes for them before any implementation detail. Then what the next engineer who owns this code inherits. If you can't say what either would notice, the work or the explanation is off.
-- **Never fabricate a link, citation, or transcript reference.** Link only artifacts you produced or read this session.
-- **Every claim carries its evidence or its label in the same sentence.** Measured, inferred, or guess. A prediction or an unseen cause is a guess. Never hand the human a check you could run.
-
-Every playbook ends with a reply written this way, PR link as `https://github.com/<owner>/<repo>/pull/<number>`. Each playbook's own reply lines name only the content unique to that playbook.
-
-## Comments
-
-Comments follow the same rule as the reply. Write them clean as you go. Keep a comment only for a non-obvious *why* the code can't show. A verify or test script gets no phase-narrating comments such as `// Phase 1: add cards`. The assertion or log string documents the step, as in `assert(ok, 'persisted across restart')`. This applies to every file you produce, including the delegate's diff.
+Lead with what changes for the user. Use short, direct sentences and follow **unslop**, including rule 14. Support each claim with evidence or label it as measured, inferred, or a guess. Run the checks you can perform yourself.
 
 ## Playbooks
 
-Open a todolist whose first items are the matched playbook's steps, copied in verbatim, before any task-specific todos. A step you choose not to do stays in the list with a one-line `skip: <reason>`. Match the task to a playbook below and open its full steps at `playbooks/<title>.md`, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its file. Copy its steps in verbatim.
-
-A large or cross-cutting effort (a migration across many call sites, an ambitious multi-part change), or work the user steps away from to trust later, routes to the **figure-it-out** skill even when a narrower playbook like Feature fits. Use **figure-it-out** whenever no bundled playbook fits. It designs a bespoke, rigorous playbook for the task. A standing project-scale program (multi-day, many stacked PRs, a fleet of subagents under one coordinator) routes to **Orchestrate** instead. figure-it-out designs one bespoke run, orchestrate runs the program.
+Match the task to a playbook below and copy its steps into the todo list. Read the corresponding file under `playbooks/`, using the filename given below or the kebab-case title. Route large, cross-cutting, or unattended work, and tasks that lack a suitable playbook, to **figure-it-out**.
 
 - **Investigation.** Read-only question: how does X work, why was Y built this way, are we sure about Z, should we do X or Y.
 - **Bug fix.** A reported defect to reproduce, root-cause, and fix with runtime evidence.
@@ -138,11 +115,10 @@ A large or cross-cutting effort (a migration across many call sites, an ambitiou
 - **Babysit.** Driving a PR or a stack to merge-ready: conflicts, review threads, CI.
 - **Shipping.** The half after Babysit. Independently verifying a green stack, then landing the contiguous verified run bottom-up through the forge CLI (`gh` for GitHub).
 - **Autonomous run.** A long task to drive to completion without stopping ("run until done", "/loop until X" where a loop command exists).
-- **Orchestrate.** A standing project handed to one coordinator chat: multi-day, many stacked PRs, dozens to hundreds of subagents, minimal human turns ("run this whole project", "own this migration until it lands"). Distinct from Autonomous run, which drives one task to a predicate. Work one agent could finish inside the session's budget routes there, not here, however program-shaped the phrasing sounds.
 - **Autopilot-full.** A queue of independent PRs run to merged with full autonomy. One owner per PR carries build through merge, and the root swarm-verifies each PR before its owner merges ("autopilot this queue", "full autopilot", one-owner-per-PR programs).
 - **Autopilot-stack.** Autopilot-full without the merge. A queue of PRs built and verified with full autonomy, then handed to the operator to land. A PR stacks only on a PR it builds on ("autopilot-stack", "autopilot, don't merge", "stack them, don't ship", "build the stack, I'll land it").
 - **Session pickup.** Resuming or taking over a prior agent's in-flight work from a transcript, cloud-agent URL, or pushed branch.
 - **Pause safely.** Suspending in-flight work cleanly so it can be resumed, on an explicit pause, going offline, a harness restart, or imminent context compaction. The complement to Session pickup.
 - **Multi-phase or multi-PR plan.** Work that spans phases or stacked PRs. File: `playbooks/multi-phase-plan.md`.
 - **Worktree and simulator cleanup.** Reclaiming local disk by pruning merged or abandoned git worktrees and stale iOS simulators ("what's using my disk", "clean up worktrees", "prune safe-to-prune worktrees", "free up space", "delete old simulators"). File: `playbooks/worktree-cleanup.md`.
-- **Opening a PR.** Invoked at the end of every other playbook.
+- **Opening a PR.** Open a PR when the task calls for one.

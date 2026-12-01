@@ -1,11 +1,11 @@
 # elricli/skills
 
-Personal engineering skills for Claude Code, Codex, and other Agent Skills
-harnesses. Stuff I actually use daily — install once, use everywhere.
+Personal engineering skills for Claude Code, Codex, Antigravity, and other
+Agent Skills harnesses. Stuff I actually use daily — install once, use everywhere.
 
 Mostly a port of [poteto's pstack](https://github.com/cursor/plugins/tree/main/pstack)
 (MIT), with the Cursor-specific parts removed and my own adaptations. The
-upstream design: `chef-mode` is the single entry point, it routes 23 playbooks
+upstream design: `chef-mode` is the single entry point, it routes 22 playbooks
 and the tactical skills as its steps need them, and 24 one-rule principle
 skills form a vocabulary you can steer with mid-task ("apply prove it works").
 Claude Code skills set `disable-model-invocation: true` in `SKILL.md`.
@@ -13,8 +13,8 @@ Codex skills set `policy.allow_implicit_invocation: false` in each skill's
 `agents/openai.yaml`, as described in the [Codex skills documentation](https://developers.openai.com/codex/skills).
 These settings disable implicit skill selection in their respective hosts.
 
-Ported through [pstack 0.15.42](https://github.com/cursor/plugins/tree/bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7/pstack)
-(2026-11-15). Playbooks trace affected code directly. Use `how` for a
+Ported through [pstack 0.15.50](https://github.com/cursor/plugins/tree/eb55343ae3a4756eb49fee9367d1e870992414b4/pstack)
+(2026-12-01). Playbooks trace affected code directly. Use `how` for a
 standalone walkthrough or through `teach`.
 Future updates follow the [pstack sync procedure](AGENTS.md#pstack-updates).
 
@@ -39,6 +39,16 @@ codex plugin marketplace add elricli/skills
 codex plugin add elricli@elricli
 ```
 
+**Antigravity**
+
+```sh
+agy plugin install https://github.com/elricli/skills
+```
+
+From a local checkout, run `agy plugin install .` in the repository root.
+The plugin bundles the skills and subagents. In the Antigravity App, find it
+under **Customizations → Installed → Plugins**.
+
 **pi / opencode / other harnesses**
 
 ```sh
@@ -59,7 +69,7 @@ npx skills add elricli/skills --agent opencode
 | Skill | What it does | Source |
 | --- | --- | --- |
 | `automate-me` | Mine your transcripts, draft a personal `-mode` skill in your style | pstack (ported) |
-| `architect` | Sketch types and module shape before code, via parallel design exploration | pstack (ported) |
+| `architect` | Compare designs for types and module boundaries before writing code | pstack (ported) |
 | `arena` | N parallel candidates at one task, pick a base, graft the best of the rest | pstack (ported) |
 | `benchmark-checklist` | Vet a measured number before you report or act on it | pstack (ported) |
 | `blast-radius` | What a small diff could break, with the safety fact proven by running code | pstack (ported) |
@@ -78,11 +88,13 @@ npx skills add elricli/skills --agent opencode
 | `maintain-verification-skill` | Re-sync a verification skill whose feature map drifted from the app | pstack (ported) |
 | `no-comments` | Strip comments before review via the Comment Sicko reviewer | pstack (ported) |
 | `prototype` | UI wireframes and product flows as multiple page artboards on one navigable canvas | pstack (adapted) |
+| `pstack-diff` | Compare local pstack baseline against upstream `cursor/plugins` `pstack/` | custom |
 | `recall` | Rebuild your recent working context from chat history and the shared record | pstack (ported) |
-| `reflect` | Mine the transcript with three reviewers; route learnings into skill edits | pstack (ported) |
+| `reflect` | Read the active conversation and propose durable edits to the skills it used | pstack (ported) |
+| `reframe` | Teach the expert words for what you're building and rewrite your description with them | pstack (ported) |
 | `sharpen` | Deepen a prompt and ask for prototypes to settle choices an experiment can answer | pstack (ported) |
 | `show-me-your-work` | A decision log a human can audit after stepping away | pstack (ported) |
-| `statechart` | TLA+ model check, rendered as a Mermaid statechart with bad states marked | pstack (ported) |
+| `statechart` | Check a TLA+ model or Lean 4 proof and render it as Mermaid charts | pstack (ported) |
 | `swarm` | N parallel workers across slices, drained into one report | pstack (ported) |
 | `tdd` | Failing test first, then the fix, when a cheap local test path exists | pstack (ported) |
 | `teach` | Actually understand a change: runs how + why, weaves one plain explanation | pstack (ported) |
@@ -146,7 +158,7 @@ agents/   subagent definitions (elric-agent, comment-sicko)
 
 ## Plugin updates
 
-Every published plugin update must increase the shared Claude Code and Codex
-version. Run `node scripts/bump-version.mjs` once per update to increment both
-patch versions, then run the repository checks in [AGENTS.md](AGENTS.md#verification).
+Every published plugin update must increase the shared plugin version. Run
+`node scripts/bump-version.mjs` once per update to increment the patch version
+in all manifests, then run the repository checks in [AGENTS.md](AGENTS.md#verification).
 The checker rejects missing, invalid, or mismatched versions.
