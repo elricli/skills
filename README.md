@@ -83,6 +83,7 @@ npx skills add elricli/skills --agent opencode
 | `how` | Explain a subsystem in one read-only pass; placement and layering questions | pstack (ported) |
 | `in-your-own-words` | Play back the goal and problem before starting | pstack (ported) |
 | `interrogate` | Adversaries try to break a diff; only findings proven by a run survive | pstack (ported) |
+| `jj-rex-parallel-dev` | Parallel multi-agent tasks via colocated `jj` workspaces and Rex tabs | custom |
 | `ketchup` | What changed in this chat since your last message, every open call listed | pstack (ported) |
 | `maintain-formal-verification-skill` | Re-sync formal verification after the code it covers changed | pstack (ported) |
 | `maintain-verification-skill` | Re-sync a verification skill whose feature map drifted from the app | pstack (ported) |

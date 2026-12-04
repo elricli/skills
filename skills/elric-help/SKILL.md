@@ -67,6 +67,7 @@ The default answer is `/chef-mode`, which runs most of the others when its steps
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
 | Run parallel checks over slices, or race workers | [`/swarm`](../swarm/SKILL.md) |
 | Have independent reviewers try to break a diff, using different available models when possible | [`/interrogate`](../interrogate/SKILL.md) |
+| Run parallel tasks in sibling `jj` workspaces with Rex tabs, integrate to `main`, and clean up | [`/jj-rex-parallel-dev`](../jj-rex-parallel-dev/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |

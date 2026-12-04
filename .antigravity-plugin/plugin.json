@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "elricli",
   "displayName": "elricli",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Engineering skills for planning, review, and verification. Includes chef-mode playbooks, steering principles, and custom subagents."
 }
