@@ -6,97 +6,119 @@ disable-model-invocation: true
 
 # jj + Rex parallel development
 
-Coordinate parallel tasks in a single colocated `jj` + Git repository using one Rex session per project. The main tab stays in the primary repository (`default` workspace) to coordinate, review, integrate into `main`, and clean up. Each parallel task runs in a sibling `jj` workspace (`../<repo>-<task>`) with its own Rex tab.
+Coordinate parallel tasks in one colocated `jj` + Git repo using one Rex session per project. The main tab (`default` workspace) coordinates, reviews, integrates into `main`, and cleans up. Each task runs in a sibling `jj` workspace (`../<repo>-<task>`) with its own Rex tab.
 
-The helper script lives at `scripts/jj-rex.mjs` beside this `SKILL.md`. Run it with `node <skill-dir>/scripts/jj-rex.mjs` from the main repository root.
+Run the helper script beside this file from the main repository root:
+
+```sh
+node <skill-dir>/scripts/jj-rex.mjs <spawn|list|integrate|cleanup> [options]
+```
 
 ## Role boundaries
 
-- **Main tab (`default` workspace).** Owns `spawn`, review (`jj log` and `jj diff`), `integrate`, `cleanup`, and remote `git`/`jj` sync.
-- **Worker tab (`JJ_REX_ROLE=worker`).** Works only inside its own workspace root (`jj workspace root`). Never moves `main`, never edits the main repository or sibling workspaces, and never runs `rex window close` or `jj workspace remove`.
+- **Main tab (`default`).** Runs `spawn`, review (`jj log`, `jj diff`), `integrate`, `cleanup`, and remote `git`/`jj` sync.
+- **Worker tab (`JJ_REX_ROLE=worker`).** Works only inside its own `jj workspace root`. Never moves `main`, edits sibling workspaces, or runs `rex window close` / `jj workspace remove`.
 
 ## Prerequisites
 
-- The main repository is a `jj` repo (either pure `jj` or colocated `jj` + Git). If only `.git` exists, initialize `jj` once with `jj --no-pager git init --colocate`.
-- You are running inside a Rex session (`REX_BLOCK` is set and `rex whoami --json` succeeds).
-- Always pass `--no-pager` when calling `jj` directly from an agent shell.
+- The main repo uses `jj` (initialize a Git repo once with `jj --no-pager git init --colocate`).
+- You are in a Rex session (`REX_BLOCK` is set and `rex whoami --json` succeeds).
+- Always pass `--no-pager` when calling `jj` from an agent shell.
 
 ## Operations
 
 ### 1. Spawn a parallel task
 
-Create a sibling `jj` workspace at `../<repo>-<task>` based on `main`, copy common ignored local files (`.env`, `.env.local`, `.env.development`, `.env.development.local`, `.env.test.local`), open a new Rex tab in the same session without stealing focus, and record the tab metadata under `~/.local/state/elricli-skills/jj-rex/` (or `$XDG_STATE_HOME/elricli-skills/jj-rex/`).
+Creates `../<repo>-<task>` from `main`, copies common ignored local files (`.env`, `.env.local`, `.env.development`, `.env.development.local`, `.env.test.local`), opens a background Rex tab, and saves metadata under `~/.local/state/elricli-skills/jj-rex/` (or `$XDG_STATE_HOME/elricli-skills/jj-rex/`).
 
-**Workspace naming (`<task>`):**
+**Naming (`<task>`):**
 
-- When the task corresponds to a GitHub issue, use `#<number>-<short-english-slug>` (lowercase English kebab-case, for example, `'#42-oauth-login'` or `'#128-export-csv'`). Always single-quote `#...` names in shell commands so `#` is not treated as a comment.
-- Otherwise, use a short lowercase English kebab-case description of the task (for example, `fix-login-redirect`).
-- Use an optional leading `#`, then letters, digits, dots, underscores, or hyphens (`#?[a-zA-Z0-9][a-zA-Z0-9._-]*`), and never `default`.
+- GitHub issue: `#<number>-<short-english-slug>` (for example, `'#42-oauth-login'`). Single-quote `#...` in shell commands.
+- Otherwise: short lowercase kebab-case (for example, `fix-login-redirect`).
+- Pattern: `#?[a-zA-Z0-9][a-zA-Z0-9._-]*`, never `default`.
 
 ```sh
 node <skill-dir>/scripts/jj-rex.mjs spawn '<task>'
 ```
 
-Optional flags:
+Options:
 
 - `--base <rev>`: branch from a revision other than `main`.
-- `--copy <relpath>`: copy an additional ignored file from the main repo (repeatable).
-- `--focus`: switch focus to the new Rex tab immediately.
-- `-- <cmd...>`: run a command in the new tab instead of leaving it at an interactive shell.
+- `--copy <relpath>`: copy an extra ignored file from the main repo (repeatable).
+- `--focus`: focus the new Rex tab immediately.
+- `-- <cmd...>`: run a command in the new tab instead of an interactive shell.
 
-Because `jj 0.48+` creates a paired Git worktree in colocated mode, both `jj` and `git` (`git status`, `git diff`) work natively inside the sibling directory.
+In `jj 0.48+` colocated mode, `jj workspace add` creates a paired Git worktree, so both `jj` and `git` work in the sibling directory.
 
 ### 2. List active parallel workspaces
 
-Show every `jj` workspace, its commit status (`empty`/`dirty`/`CONFLICT`), its sibling path, and whether its tracked Rex tab is still open:
-
 ```sh
-node <skill-dir>/scripts/jj-rex.mjs list
+node <skill-dir>/scripts/jj-rex.mjs list [--json]
 ```
 
-Pass `--json` for structured output.
+Shows each `jj` workspace, status (`empty`/`dirty`/`CONFLICT`), path, and tracked Rex tab state.
 
-### 3. Review and integrate back to `main`
+### 3. Temporary multi-workspace integration (megamerge)
 
-Always inspect the worker's commits and diff from the main tab before integrating (double-quote `<task>` inside revsets so names starting with `#` parse correctly):
+To test multiple workspaces together before integrating into `main`, create a temporary merge commit in the main tab:
+
+```sh
+jj --no-pager new main "<ws1>"@ "<ws2>"@
+```
+
+Run tests in the main workspace, then abandon the temporary merge when finished:
+
+```sh
+jj --no-pager abandon @
+```
+
+### 4. Review and integrate back to `main`
+
+Inspect the worker's commits and diff from the main tab first (double-quote `<task>` inside revsets):
 
 ```sh
 jj --no-pager log -r 'main.."<task>"@'
 jj --no-pager diff -r 'main.."<task>"@'
 ```
 
-When the changes look ready, rebase the task's unmerged commits onto `main`, advance the `main` bookmark to the non-empty tip, and rebase `default@` onto the new `main` (which preserves any uncommitted edits in the main workspace):
+Integrate into `main`:
 
 ```sh
-node <skill-dir>/scripts/jj-rex.mjs integrate '<task>'
+node <skill-dir>/scripts/jj-rex.mjs integrate '<task>' [--base <bookmark>] [--fetch]
 ```
 
-If rebasing introduces conflicts, `integrate` exits with code 2 and does **not** move `main`. Resolve conflicts before re-running `integrate`:
+What `integrate` does:
 
-1. Create a resolution commit on top of the conflicted change: `jj --no-pager new <change_id>`.
-2. Resolve conflict markers in the affected files and inspect with `jj --no-pager diff`.
-3. Squash the resolution into the conflicted commit: `jj --no-pager squash`.
-4. Re-run `node <skill-dir>/scripts/jj-rex.mjs integrate <task>`.
+1. Snapshots the worker directory (if present and not stale) so recent disk edits are not missed.
+2. Stays offline by default. Pass `--fetch` to run `jj git fetch` first. Fails fast if `<base>` is missing or conflicted, and warns if a tracked remote bookmark (such as `main@origin`) is already known to be ahead of `<base>`.
+3. Fails fast before rebasing if the worker has multiple non-empty heads (`heads((<base>.."<task>"@) & ~empty())`).
+4. Rebases the worker branch onto `<base>` with `jj rebase -b "<task>"@ -o bookmarks(exact:<base>) --simplify-parents`.
+5. Exits with code 2 without moving `<base>` if rebasing creates conflicts.
+6. Verifies a strict fast-forward descendant relationship and advances `<base>` with `jj bookmark move exact:<base> --to <commit_id>`.
+7. Updates `default@`: runs `jj new <base>` when `default@` is empty and undescribed, or `jj rebase -s @ -o <base>` when `default@` has edits or a description.
 
-### 4. Close the tab and clean up
+If `integrate` exits with code 2 on conflicts (resolve from the main tab):
 
-After `integrate` succeeds (or when discarding a task with `--force`), close only the recorded worker Rex tab, remove the `jj` workspace and its paired Git worktree, delete the sibling directory, and clear the state entry:
+1. `jj --no-pager new <change_id>`
+2. Run `jj --no-pager resolve` or edit conflict markers manually, then check `jj --no-pager diff`.
+3. `jj --no-pager squash`
+4. Re-run `node <skill-dir>/scripts/jj-rex.mjs integrate '<task>'`.
+
+If you continue working in the worker tab after `integrate` (without running `cleanup`), run `jj --no-pager workspace update-stale` inside the worker directory because cross-workspace rebases make the worker copy stale.
+
+### 5. Close the tab and clean up
 
 ```sh
-node <skill-dir>/scripts/jj-rex.mjs cleanup '<task>'
+node <skill-dir>/scripts/jj-rex.mjs cleanup '<task>' [--force]
 ```
 
-Safety guards built into `cleanup`:
+Closes only the recorded worker Rex tab (by exact `window_id`, never the current or main window), removes the `jj` workspace and paired Git worktree, deletes `../<repo>-<task>`, and clears its state entry. Refuses to run when `<task>` still has unmerged non-empty commits unless `--force` is passed.
 
-- Refuses to run when `<task>` still has unmerged non-empty commits unless `--force` is passed.
-- Refuses to close the current Rex window or the recorded `mainWindowId`.
-- Closes only by exact full `window_id` from the state file under `~/.local/state/elricli-skills/jj-rex/`, never by fuzzy label and never by closing the session.
+## Verification
 
-## Verification before reporting done
+From the main repo root, confirm:
 
-After integrating and cleaning up, confirm the final state from the main repository root:
-
-- `jj --no-pager log -n 5` and `git log --oneline -n 5` show the integrated commits on `main`.
+- `jj --no-pager log -n 5` and `git log --oneline -n 5` show the integrated commits on `main` (in colocated mode, `git status -sb` showing `## HEAD (no branch)` is expected).
 - `jj --no-pager workspace list` shows no leftover task workspace.
-- `rex window ls --json` confirms the worker tab is closed and the main tab is intact.
-- The sibling directory `../<repo>-<task>` no longer exists on disk.
+- `rex window ls --json` shows the worker tab closed and the main tab intact.
+- `../<repo>-<task>` no longer exists on disk.

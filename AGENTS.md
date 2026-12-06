@@ -15,6 +15,8 @@ mistake here and add the rule. Drop a rule once its mistake cannot happen.
 | New skills land as `skills/<name>/SKILL.md` and get a README table row in the same commit | `scripts/check.mjs` catches the missing row |
 | Run the repository checks below before committing policy, manifest, README, or checker changes | this table; CI does not exist yet |
 | Model choices use runtime discovery and recommendations; do not restore model rule files or fixed model fallbacks | `scripts/check.mjs` flags retired rule-file references and hardcoded Claude/Grok defaults |
+| Write all skills, playbooks, and `AGENTS.md` in concise English without dropping key details or logical flow | manual review |
+| After pushing a commit that bumps the plugin version, check whether this plugin is installed locally in Codex or Antigravity (`agy`); if installed, ask the user whether to update those agents | manual check after push |
 
 ## pstack updates
 

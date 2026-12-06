@@ -107,6 +107,130 @@ function workspaceRev(name) {
   return `${JSON.stringify(name)}@`;
 }
 
+function bookmarkRev(name) {
+  return `bookmarks(exact:${JSON.stringify(name)})`;
+}
+
+function remoteBookmarkRev(name, remote) {
+  return `remote_bookmarks(exact:${JSON.stringify(name)}, exact:${JSON.stringify(remote)})`;
+}
+
+function parseNonEmptyHeads(raw) {
+  return raw
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => {
+      const [changeId, commitId, ...descParts] = line.split("\t");
+      return { changeId, commitId, description: descParts.join("\t") };
+    });
+}
+
+function getNonEmptyHeads(base, wsRev, cwd) {
+  const raw = jj(
+    [
+      "log",
+      "-r",
+      `heads((${bookmarkRev(base)}..${wsRev}) & ~empty())`,
+      "--no-graph",
+      "-T",
+      'change_id ++ "\\t" ++ commit_id ++ "\\t" ++ description.first_line() ++ "\\n"',
+    ],
+    { cwd }
+  );
+  return parseNonEmptyHeads(raw);
+}
+
+function inspectBaseBookmark(base, cwd) {
+  const raw = jj(
+    [
+      "bookmark",
+      "list",
+      "--all-remotes",
+      `exact:${base}`,
+      "-T",
+      'name ++ "\\t" ++ if(remote, remote, "") ++ "\\t" ++ tracked ++ "\\t" ++ synced ++ "\\t" ++ conflict ++ "\\t" ++ present ++ "\\n"',
+    ],
+    { cwd }
+  );
+
+  const entries = raw
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => {
+      const [name, remote, tracked, synced, conflict, present] = line.split("\t");
+      return {
+        name,
+        remote,
+        tracked: tracked === "true",
+        synced: synced === "true",
+        conflict: conflict === "true",
+        present: present === "true",
+      };
+    });
+
+  const local = entries.find((e) => e.remote === "" && e.present);
+  if (!local) {
+    die(`base bookmark "${base}" does not exist`);
+  }
+  if (local.conflict) {
+    die(`base bookmark "${base}" is conflicted (resolve with: jj bookmark set ${base} -r <rev>)`);
+  }
+
+  const remoteWarnings = [];
+  for (const entry of entries) {
+    if (!entry.remote || entry.remote === "git" || !entry.tracked || !entry.present) continue;
+    const aheadRaw = jj(
+      [
+        "log",
+        "-r",
+        `${bookmarkRev(base)}..${remoteBookmarkRev(base, entry.remote)}`,
+        "--no-graph",
+        "-T",
+        'commit_id.short() ++ "\\n"',
+      ],
+      { cwd }
+    );
+    const aheadCount = aheadRaw.split("\n").filter((l) => l.trim()).length;
+    if (aheadCount > 0) {
+      const warning = `remote bookmark ${base}@${entry.remote} is ahead of local ${base} by ${aheadCount} commit(s)`;
+      remoteWarnings.push(warning);
+      console.error(`jj-rex: warning: ${warning}`);
+    }
+  }
+
+  return { remoteWarnings };
+}
+
+function advanceBookmarkFastForward(base, tipCommitId, cwd) {
+  const descendantChain = jj(
+    ["log", "-r", `${bookmarkRev(base)}::${tipCommitId}`, "--no-graph", "-T", 'commit_id ++ "\\n"'],
+    { cwd }
+  ).trim();
+  if (!descendantChain) {
+    die(`refusing non-fast-forward move of bookmark "${base}" to ${tipCommitId}`);
+  }
+  jj(["bookmark", "move", `exact:${base}`, "--to", tipCommitId], { cwd });
+}
+
+function updateDefaultWorkspace(base, cwd) {
+  const raw = jj(["log", "-r", "@", "--no-graph", "-T", 'empty ++ "\\t" ++ description'], { cwd });
+  const tabIdx = raw.indexOf("\t");
+  const isEmpty = (tabIdx === -1 ? raw : raw.slice(0, tabIdx)) === "true";
+  const description = tabIdx === -1 ? "" : raw.slice(tabIdx + 1).trim();
+
+  if (isEmpty && !description) {
+    jj(["new", bookmarkRev(base)], { cwd });
+    return { strategy: "new", conflict: false };
+  }
+
+  jj(["rebase", "-s", "@", "-o", bookmarkRev(base)], { cwd });
+  const conflict = jj(["log", "-r", "@", "--no-graph", "-T", "conflict"], { cwd }).trim() === "true";
+  if (conflict) {
+    console.error(`jj-rex: warning: default@ has conflicts after rebasing onto ${base}`);
+  }
+  return { strategy: "rebase", conflict };
+}
+
 function readState(statePath, fallbackPaths = []) {
   const pathToRead = [statePath, ...fallbackPaths].find((p) => p && existsSync(p)) ?? null;
   if (!pathToRead) {
@@ -164,7 +288,7 @@ function copyIgnoredFiles(mainRepoRoot, destDir, extraFiles) {
 }
 
 function parseArgs(argv) {
-  const flags = { copy: [], base: "main", focus: false, force: false, json: false };
+  const flags = { copy: [], base: "main", focus: false, force: false, json: false, fetch: false };
   const positional = [];
   let command = [];
   let i = 0;
@@ -175,15 +299,21 @@ function parseArgs(argv) {
       break;
     }
     if (arg === "--base") {
-      flags.base = argv[++i];
+      const val = argv[++i];
+      if (!val) die("missing value for --base");
+      flags.base = val;
     } else if (arg === "--copy") {
-      flags.copy.push(argv[++i]);
+      const val = argv[++i];
+      if (!val) die("missing value for --copy");
+      flags.copy.push(val);
     } else if (arg === "--focus") {
       flags.focus = true;
     } else if (arg === "--force") {
       flags.force = true;
     } else if (arg === "--json") {
       flags.json = true;
+    } else if (arg === "--fetch") {
+      flags.fetch = true;
     } else if (arg.startsWith("-")) {
       die(`unknown option: ${arg}`);
     } else {
@@ -297,6 +427,31 @@ function cmdList(argv) {
   }
 }
 
+function resolveWorkerDir(ctx, state, name) {
+  const candidates = [
+    state.workspaces[name]?.path,
+    resolve(dirname(ctx.mainRepoRoot), `${basename(ctx.mainRepoRoot)}-${name}`),
+  ];
+  for (const dir of candidates) {
+    if (dir && dir !== ctx.mainRepoRoot && existsSync(join(dir, ".jj"))) {
+      return dir;
+    }
+  }
+  return null;
+}
+
+function snapshotWorkerWorkspace(workerDir) {
+  if (!workerDir) return { snapshotted: false, stale: false };
+  const res = jj(["status"], { cwd: workerDir, allowFail: true });
+  if (typeof res === "string") {
+    return { snapshotted: true, stale: false };
+  }
+  if (/stale/i.test(res.stderr)) {
+    return { snapshotted: false, stale: true };
+  }
+  die(`failed to snapshot worker workspace at ${workerDir}\n${res.stderr || res.stdout}`);
+}
+
 function cmdIntegrate(argv) {
   const { flags, positional } = parseArgs(argv);
   const name = positional[0];
@@ -310,22 +465,43 @@ function cmdIntegrate(argv) {
     die(`jj workspace "${name}" does not exist`);
   }
 
-  const base = flags.base;
-  const wsRev = workspaceRev(name);
-  const nonEmptyTip = jj(
-    ["log", "-r", `heads((${base}..${wsRev}) & ~empty())`, "--no-graph", "-T", "change_id"],
-    { cwd: ctx.mainRepoRoot }
-  ).trim();
+  const state = readState(ctx.statePath, ctx.legacyStatePaths);
+  snapshotWorkerWorkspace(resolveWorkerDir(ctx, state, name));
 
-  if (!nonEmptyTip) {
-    console.log(JSON.stringify({ workspace: name, base, integrated: false, reason: "no non-empty commits to integrate" }, null, 2));
+  const base = flags.base;
+  if (flags.fetch) {
+    jj(["git", "fetch"], { cwd: ctx.mainRepoRoot });
+  }
+
+  const { remoteWarnings } = inspectBaseBookmark(base, ctx.mainRepoRoot);
+
+  const baseRev = bookmarkRev(base);
+  const wsRev = workspaceRev(name);
+  const initialHeads = getNonEmptyHeads(base, wsRev, ctx.mainRepoRoot);
+
+  if (initialHeads.length === 0) {
+    console.log(JSON.stringify({
+      workspace: name,
+      base,
+      integrated: false,
+      reason: "no non-empty commits to integrate",
+      ...(flags.fetch ? { fetched: true } : {}),
+      ...(remoteWarnings.length > 0 ? { remoteWarnings } : {}),
+    }, null, 2));
     return;
   }
 
-  jj(["rebase", "-s", `roots(${base}..${wsRev})`, "-d", base], { cwd: ctx.mainRepoRoot });
+  if (initialHeads.length > 1) {
+    const formatted = initialHeads
+      .map((h) => `  - ${h.changeId.slice(0, 12)} (${h.commitId.slice(0, 12)})${h.description ? ` ${h.description}` : ""}`)
+      .join("\n");
+    die(`workspace "${name}" has ${initialHeads.length} non-empty heads:\n${formatted}\nLinearize or commit a single non-empty merge tip before integrating.`);
+  }
+
+  jj(["rebase", "-b", wsRev, "-o", baseRev, "--simplify-parents"], { cwd: ctx.mainRepoRoot });
 
   const conflicted = jj(
-    ["log", "-r", `(${base}..${wsRev}) & conflicts()`, "--no-graph", "-T", 'change_id.short() ++ " " ++ description.first_line() ++ "\\n"'],
+    ["log", "-r", `(${baseRev}..${wsRev}) & conflicts()`, "--no-graph", "-T", 'change_id.short() ++ " " ++ description.first_line() ++ "\\n"'],
     { cwd: ctx.mainRepoRoot }
   ).trim();
 
@@ -336,15 +512,26 @@ function cmdIntegrate(argv) {
     process.exit(2);
   }
 
-  jj(["bookmark", "set", base, "-r", nonEmptyTip], { cwd: ctx.mainRepoRoot });
-  jj(["rebase", "-s", "@", "-d", base], { cwd: ctx.mainRepoRoot });
+  const postRebaseHeads = getNonEmptyHeads(base, wsRev, ctx.mainRepoRoot);
+  if (postRebaseHeads.length !== 1) {
+    die(`expected 1 non-empty head after rebasing "${name}", found ${postRebaseHeads.length}`);
+  }
+  const tip = postRebaseHeads[0];
+
+  advanceBookmarkFastForward(base, tip.commitId, ctx.mainRepoRoot);
+  const defaultWc = updateDefaultWorkspace(base, ctx.mainRepoRoot);
 
   const gitStatus = ctx.hasGit ? run("git", ["status", "-sb"], { cwd: ctx.mainRepoRoot }) : null;
   console.log(JSON.stringify({
     workspace: name,
     base,
     integrated: true,
-    tipChangeId: nonEmptyTip,
+    tipChangeId: tip.changeId,
+    tipCommitId: tip.commitId,
+    defaultWorkspaceStrategy: defaultWc.strategy,
+    ...(defaultWc.conflict ? { defaultWorkspaceConflict: true } : {}),
+    ...(flags.fetch ? { fetched: true } : {}),
+    ...(remoteWarnings.length > 0 ? { remoteWarnings } : {}),
     ...(gitStatus !== null ? { gitStatus } : {}),
   }, null, 2));
 }
@@ -363,12 +550,11 @@ function cmdCleanup(argv) {
   const meta = state.workspaces[name];
 
   if (jjWorkspaces.has(name) && !flags.force) {
-    const unmerged = jj(
-      ["log", "-r", `heads((${meta?.base ?? flags.base}..${workspaceRev(name)}) & ~empty())`, "--no-graph", "-T", "change_id"],
-      { cwd: ctx.mainRepoRoot }
-    ).trim();
-    if (unmerged) {
-      die(`workspace "${name}" still has unmerged commits (tip ${unmerged}). Run integrate first, or pass --force to discard.`);
+    snapshotWorkerWorkspace(resolveWorkerDir(ctx, state, name));
+    const unmergedHeads = getNonEmptyHeads(meta?.base ?? flags.base, workspaceRev(name), ctx.mainRepoRoot);
+    if (unmergedHeads.length > 0) {
+      const tips = unmergedHeads.map((h) => h.changeId.slice(0, 12)).join(", ");
+      die(`workspace "${name}" still has unmerged commits (tip ${tips}). Run integrate first, or pass --force to discard.`);
     }
   }
 
