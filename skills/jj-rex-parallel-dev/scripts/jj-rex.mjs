@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
 const DEFAULT_IGNORED_FILES = [
@@ -50,13 +52,37 @@ function rexJson(args) {
   }
 }
 
+function resolveJjRepoDir(wsRoot) {
+  const repoEntry = join(wsRoot, ".jj", "repo");
+  if (!existsSync(repoEntry)) {
+    die(`missing .jj/repo in ${wsRoot}`);
+  }
+  if (statSync(repoEntry).isFile()) {
+    const target = readFileSync(repoEntry, "utf8").trim();
+    return resolve(join(wsRoot, ".jj"), target);
+  }
+  return resolve(repoEntry);
+}
+
+function getStatePath(mainRepoRoot) {
+  const stateHome = process.env.XDG_STATE_HOME || join(homedir(), ".local", "state");
+  const repoSlug = basename(mainRepoRoot).replace(/[^a-zA-Z0-9._-]/g, "_") || "repo";
+  const repoHash = createHash("sha256").update(mainRepoRoot).digest("hex").slice(0, 12);
+  return join(stateHome, "elricli-skills", "jj-rex", `${repoSlug}-${repoHash}.json`);
+}
+
 function getRepoContext() {
   const wsRoot = resolve(jj(["workspace", "root"]));
-  const gitCommonDir = resolve(wsRoot, run("git", ["rev-parse", "--git-common-dir"], { cwd: wsRoot }));
-  const mainRepoRoot = dirname(gitCommonDir);
-  const statePath = join(gitCommonDir, "jj-rex-state.json");
+  const jjRepoDir = resolveJjRepoDir(wsRoot);
+  const mainRepoRoot = dirname(dirname(jjRepoDir));
+  const statePath = getStatePath(mainRepoRoot);
+  const legacyStatePaths = [
+    join(jjRepoDir, "jj-rex-state.json"),
+    join(mainRepoRoot, ".git", "jj-rex-state.json"),
+  ];
+  const hasGit = existsSync(join(mainRepoRoot, ".git"));
   const isDefaultWorkspace = wsRoot === mainRepoRoot;
-  return { wsRoot, gitCommonDir, mainRepoRoot, statePath, isDefaultWorkspace };
+  return { wsRoot, jjRepoDir, mainRepoRoot, statePath, legacyStatePaths, hasGit, isDefaultWorkspace };
 }
 
 function requireMainWorkspace(ctx) {
@@ -69,20 +95,25 @@ function requireMainWorkspace(ctx) {
 }
 
 function validateWorkspaceName(name) {
-  if (!name || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) {
-    die(`invalid workspace name "${name ?? ""}". Use letters, digits, dots, underscores, or hyphens.`);
+  if (!name || !/^#?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) {
+    die(`invalid workspace name "${name ?? ""}". Use optional leading "#", then letters, digits, dots, underscores, or hyphens.`);
   }
   if (name === "default") {
     die('workspace name "default" is reserved for the main workspace');
   }
 }
 
-function readState(statePath) {
-  if (!existsSync(statePath)) {
+function workspaceRev(name) {
+  return `${JSON.stringify(name)}@`;
+}
+
+function readState(statePath, fallbackPaths = []) {
+  const pathToRead = [statePath, ...fallbackPaths].find((p) => p && existsSync(p)) ?? null;
+  if (!pathToRead) {
     return { version: 1, workspaces: {} };
   }
   try {
-    const parsed = JSON.parse(readFileSync(statePath, "utf8"));
+    const parsed = JSON.parse(readFileSync(pathToRead, "utf8"));
     return {
       version: 1,
       workspaces: parsed?.workspaces && typeof parsed.workspaces === "object" ? parsed.workspaces : {},
@@ -93,15 +124,17 @@ function readState(statePath) {
 }
 
 function writeState(statePath, state) {
+  mkdirSync(dirname(statePath), { recursive: true });
   writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n", "utf8");
 }
 
 function listJjWorkspaces(cwd) {
-  const raw = jj(["workspace", "list", "-T", 'name ++ "\\t" ++ target.change_id().short() ++ "\\t" ++ target.empty() ++ "\\t" ++ target.conflict() ++ "\\n"'], { cwd });
+  const raw = jj(["workspace", "list", "-T", 'json(name) ++ "\\t" ++ target.change_id().short() ++ "\\t" ++ target.empty() ++ "\\t" ++ target.conflict() ++ "\\n"'], { cwd });
   const map = new Map();
   for (const line of raw.split("\n")) {
     if (!line.trim()) continue;
-    const [name, changeId, empty, conflict] = line.split("\t");
+    const [rawName, changeId, empty, conflict] = line.split("\t");
+    const name = JSON.parse(rawName);
     map.set(name, {
       name,
       changeId,
@@ -184,7 +217,7 @@ function cmdSpawn(argv) {
   const copiedFiles = copyIgnoredFiles(ctx.mainRepoRoot, destDir, flags.copy);
 
   const whoami = rexJson(["whoami"]);
-  const label = `jj:${name}`;
+  const label = name;
   const rexArgs = [
     "window",
     "new",
@@ -202,7 +235,8 @@ function cmdSpawn(argv) {
   }
   const created = rexJson(rexArgs);
 
-  const state = readState(ctx.statePath);
+  const state = readState(ctx.statePath, ctx.legacyStatePaths);
+  state.repoRoot = ctx.mainRepoRoot;
   const entry = {
     name,
     path: destDir,
@@ -225,7 +259,8 @@ function cmdList(argv) {
   const { flags } = parseArgs(argv);
   const ctx = getRepoContext();
   const jjWorkspaces = listJjWorkspaces(ctx.wsRoot);
-  const state = readState(ctx.statePath);
+  const state = readState(ctx.statePath, ctx.legacyStatePaths);
+  state.repoRoot = ctx.mainRepoRoot;
 
   let activeWindowIds = new Set();
   try {
@@ -276,8 +311,9 @@ function cmdIntegrate(argv) {
   }
 
   const base = flags.base;
+  const wsRev = workspaceRev(name);
   const nonEmptyTip = jj(
-    ["log", "-r", `heads((${base}..${name}@) & ~empty())`, "--no-graph", "-T", "change_id"],
+    ["log", "-r", `heads((${base}..${wsRev}) & ~empty())`, "--no-graph", "-T", "change_id"],
     { cwd: ctx.mainRepoRoot }
   ).trim();
 
@@ -286,10 +322,10 @@ function cmdIntegrate(argv) {
     return;
   }
 
-  jj(["rebase", "-s", `roots(${base}..${name}@)`, "-d", base], { cwd: ctx.mainRepoRoot });
+  jj(["rebase", "-s", `roots(${base}..${wsRev})`, "-d", base], { cwd: ctx.mainRepoRoot });
 
   const conflicted = jj(
-    ["log", "-r", `(${base}..${name}@) & conflicts()`, "--no-graph", "-T", 'change_id.short() ++ " " ++ description.first_line() ++ "\\n"'],
+    ["log", "-r", `(${base}..${wsRev}) & conflicts()`, "--no-graph", "-T", 'change_id.short() ++ " " ++ description.first_line() ++ "\\n"'],
     { cwd: ctx.mainRepoRoot }
   ).trim();
 
@@ -303,13 +339,13 @@ function cmdIntegrate(argv) {
   jj(["bookmark", "set", base, "-r", nonEmptyTip], { cwd: ctx.mainRepoRoot });
   jj(["rebase", "-s", "@", "-d", base], { cwd: ctx.mainRepoRoot });
 
-  const gitStatus = run("git", ["status", "-sb"], { cwd: ctx.mainRepoRoot });
+  const gitStatus = ctx.hasGit ? run("git", ["status", "-sb"], { cwd: ctx.mainRepoRoot }) : null;
   console.log(JSON.stringify({
     workspace: name,
     base,
     integrated: true,
     tipChangeId: nonEmptyTip,
-    gitStatus,
+    ...(gitStatus !== null ? { gitStatus } : {}),
   }, null, 2));
 }
 
@@ -322,12 +358,13 @@ function cmdCleanup(argv) {
   requireMainWorkspace(ctx);
 
   const jjWorkspaces = listJjWorkspaces(ctx.mainRepoRoot);
-  const state = readState(ctx.statePath);
+  const state = readState(ctx.statePath, ctx.legacyStatePaths);
+  state.repoRoot = ctx.mainRepoRoot;
   const meta = state.workspaces[name];
 
   if (jjWorkspaces.has(name) && !flags.force) {
     const unmerged = jj(
-      ["log", "-r", `heads((${meta?.base ?? flags.base}..${name}@) & ~empty())`, "--no-graph", "-T", "change_id"],
+      ["log", "-r", `heads((${meta?.base ?? flags.base}..${workspaceRev(name)}) & ~empty())`, "--no-graph", "-T", "change_id"],
       { cwd: ctx.mainRepoRoot }
     ).trim();
     if (unmerged) {
