@@ -86,6 +86,7 @@ The default answer is `/chef-mode`, which runs most of the others when its steps
 | Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
 | Rebuild context across their own recent chats before resuming work | [`/recall`](../recall/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
+| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |
 | Catch up on what changed in this chat since their last message | [`/ketchup`](../ketchup/SKILL.md) |
 | Compare the local pstack baseline against upstream `cursor/plugins` `pstack/` | [`/pstack-diff`](../pstack-diff/SKILL.md) |
 | Find their way around this pack | `/elric-help` |
@@ -100,6 +101,7 @@ Close calls:
 - `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
+- `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 Not in this pack:
 

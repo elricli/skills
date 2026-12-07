@@ -13,8 +13,8 @@ Codex skills set `policy.allow_implicit_invocation: false` in each skill's
 `agents/openai.yaml`, as described in the [Codex skills documentation](https://developers.openai.com/codex/skills).
 These settings disable implicit skill selection in their respective hosts.
 
-Ported through [pstack 0.15.50](https://github.com/cursor/plugins/tree/eb55343ae3a4756eb49fee9367d1e870992414b4/pstack)
-(2026-12-01). Playbooks trace affected code directly. Use `how` for a
+Ported through [pstack 0.15.51](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack)
+(2026-12-07). Playbooks trace affected code directly. Use `how` for a
 standalone walkthrough or through `teach`.
 Future updates follow the [pstack sync procedure](AGENTS.md#pstack-updates).
 
@@ -88,12 +88,14 @@ npx skills add elricli/skills --agent opencode
 | `maintain-formal-verification-skill` | Re-sync formal verification after the code it covers changed | pstack (ported) |
 | `maintain-verification-skill` | Re-sync a verification skill whose feature map drifted from the app | pstack (ported) |
 | `no-comments` | Strip comments before review via the Comment Sicko reviewer | pstack (ported) |
+| `no-prose` | Audit agent-facing prose, enforce rules in code/checks, prune the rest by blinded ablation | pstack (ported) |
 | `prototype` | UI wireframes and product flows as multiple page artboards on one navigable canvas | pstack (adapted) |
 | `pstack-diff` | Compare local pstack baseline against upstream `cursor/plugins` `pstack/` | custom |
 | `recall` | Rebuild your recent working context from chat history and the shared record | pstack (ported) |
 | `reflect` | Read the active conversation and propose durable edits to the skills it used | pstack (ported) |
 | `reframe` | Teach the expert words for what you're building and rewrite your description with them | pstack (ported) |
 | `sharpen` | Deepen a prompt and ask for prototypes to settle choices an experiment can answer | pstack (ported) |
+| `ship` | Commit, push, auto-tag or publish releases when CI/repo uses them, and watch triggered runs | custom |
 | `show-me-your-work` | A decision log a human can audit after stepping away | pstack (ported) |
 | `statechart` | Check a TLA+ model or Lean 4 proof and render it as Mermaid charts | pstack (ported) |
 | `swarm` | N parallel workers across slices, drained into one report | pstack (ported) |
