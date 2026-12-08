@@ -40,7 +40,7 @@ function run(cmd, args, options = {}) {
 }
 
 function jj(args, options = {}) {
-  return run("jj", ["--no-pager", ...args], options);
+  return run("jj", ["--no-pager", "--color=never", "--config=ui.log-word-wrap=false", ...args], options);
 }
 
 function rexJson(args) {

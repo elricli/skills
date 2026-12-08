@@ -365,4 +365,41 @@ describe("jj-rex integrate and cleanup in colocated jj + Git repos", () => {
     assert.equal(out.integrated, false);
     assert.equal(out.reason, "no non-empty commits to integrate");
   });
+
+  it("integrates long-description commits when ui.log-word-wrap and ui.color are enabled", () => {
+    const { mainRepo } = setupColocatedRepo("word-wrap-and-color");
+    jj(["config", "set", "--repo", "ui.log-word-wrap", "true"], mainRepo);
+    jj(["config", "set", "--repo", "ui.color", "always"], mainRepo);
+
+    const ws = addWorkspace(mainRepo, "feat-wrap");
+    const longDesc = "feat(skills): long commit description with spaces that triggers jj log word wrap";
+    writeFileSync(join(ws, "wrapped.txt"), "wrapped\n");
+    jj(["commit", "-m", longDesc], ws);
+
+    const res = jjRex(["integrate", "feat-wrap"], mainRepo);
+    assert.equal(res.status, 0, res.stderr);
+    const out = JSON.parse(res.stdout);
+    assert.equal(out.integrated, true);
+    assert.equal(readFileSync(join(mainRepo, "wrapped.txt"), "utf8"), "wrapped\n");
+
+    const mainDesc = jj(["--config=ui.log-word-wrap=false", "log", "-r", "main", "--no-graph", "-T", "description.first_line()"], mainRepo);
+    assert.equal(mainDesc, longDesc);
+
+    const wsForked = addWorkspace(mainRepo, "feat-wrap-forked");
+    writeFileSync(join(wsForked, "a.txt"), "a\n");
+    jj(["describe", "-m", "feat(a): first long head description that would wrap past eighty columns"], wsForked);
+    const aId = jj(["log", "-r", "@", "--no-graph", "-T", "change_id"], wsForked).trim();
+
+    jj(["new", "main", "-m", "feat(b): second long head description that would wrap past eighty columns"], wsForked);
+    writeFileSync(join(wsForked, "b.txt"), "b\n");
+    const bId = jj(["log", "-r", "@", "--no-graph", "-T", "change_id"], wsForked).trim();
+
+    jj(["new", aId, bId], wsForked);
+
+    const forkedRes = jjRex(["integrate", "feat-wrap-forked"], mainRepo);
+    assert.equal(forkedRes.status, 1);
+    assert.match(forkedRes.stderr, /has 2 non-empty heads/);
+    assert.match(forkedRes.stderr, /first long head description/);
+    assert.match(forkedRes.stderr, /second long head description/);
+  });
 });
